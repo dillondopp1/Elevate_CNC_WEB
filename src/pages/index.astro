@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { PRODUCTS, fmtPrice, minPrice, productBySlug } from '../lib/products.js';
+const ridge = productBySlug('ridge');
 
 const softwareLogos = [
   { src: 'https://cdn.durable.co/blocks/16ZtjAyXRoj7A1rrXqVMs93rIG1LUStWaBINuGh186Qs1U3rCVwkhpVPtdrhJAa4.png', alt: 'Fusion 360' },
@@ -21,11 +23,11 @@ const softwareLogos = [
     </div>
     <div class="hero-overlay"></div>
     <div class="hero-content container">
-      <p class="hero-label">// Shelley, Idaho — USA Designed & Supported</p>
+      <p class="hero-label">// Shelley, Idaho — USA Sales &amp; Support</p>
       <h1 class="hero-title">CNC Machinery,<br />Sales &amp; Service</h1>
       <p class="hero-sub">
-        Industrial-grade CNC Routers &amp; Laser Systems —
-        any size, any feature, built to your exact spec.
+        Three industrial-grade CNC routers with Centroid CNC12 control
+        and the Elevate AI Assistant — configured to your shop.
       </p>
       <div class="hero-actions">
         <a href="#machines" class="btn btn-primary">Shop Machines</a>
@@ -49,7 +51,7 @@ const softwareLogos = [
       <div class="stat-divider"></div>
       <div class="stat-item">
         <span class="stat-num">🇺🇸</span>
-        <span class="stat-label">USA Built & Supported</span>
+        <span class="stat-label">USA Sales &amp; Support</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-item">
@@ -71,7 +73,7 @@ const softwareLogos = [
       <h2 class="section-title">What Can We Build<br />For Your Shop?</h2>
       <div class="title-rule"></div>
       <p class="section-sub">
-        From wood routing to laser cutting — we have the machine
+        From sign work to production cabinet nesting — we have the machine
         and the expertise to match your production needs.
       </p>
       <div class="category-grid">
@@ -84,12 +86,12 @@ const softwareLogos = [
             <span class="cat-explore">Explore → </span>
           </div>
         </a>
-        <a href="/machines#lasers" class="category-card cat-laser">
+        <a href="/machines/ridge" class="category-card cat-laser">
           <div class="cat-bg" style="background-image: url('/images/cat-laser.jpg')"></div>
           <div class="cat-content">
             <p class="cat-label">Machines</p>
-            <h3 class="cat-name">Laser Systems</h3>
-            <p class="cat-desc">CO2 &amp; fiber, cutting &amp; marking</p>
+            <h3 class="cat-name">Automatic Tool Change</h3>
+            <p class="cat-desc">8- and 12-tool ATC routers</p>
             <span class="cat-explore">Explore →</span>
           </div>
         </a>
@@ -106,36 +108,31 @@ const softwareLogos = [
     </div>
   </section>
 
-  <!-- ====== FEATURED MACHINE (Summit — Most Popular) ====== -->
+  <!-- ====== FEATURED MACHINE (Ridge ATC-8 — Recommended) ====== -->
   <section class="featured-machine">
     <div class="container">
       <div class="featured-grid">
-        <div class="featured-image">
-          <div class="featured-badge-img">Most Popular</div>
-          <!-- Replace with actual Summit Series photo -->
-          <div class="featured-placeholder">
-            <span>📷</span>
-            <p>Add Summit Series photo<br/><code>public/images/summit-series.jpg</code></p>
-          </div>
+        <div class="featured-image" style="background:#fff;">
+          <div class="featured-badge-img">★ Recommended</div>
+          <img src={ridge.image} alt={`${ridge.name} CNC router`} style="width:100%; height:100%; object-fit:contain; padding:16px;" />
         </div>
         <div class="featured-content">
           <p class="section-label">Featured Machine</p>
-          <p class="featured-series">Summit Series</p>
-          <h2 class="section-title" style="margin-bottom:8px">The Production<br />Standard</h2>
+          <p class="featured-series">{ridge.name}</p>
+          <h2 class="section-title" style="margin-bottom:8px">Eight Tools.<br />Zero Stops.</h2>
           <div class="title-rule"></div>
           <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.8; margin-bottom:24px;">
-            Our most popular machine — built for cabinet shops, sign makers, and small manufacturers
-            who need reliable, accurate performance every single day.
+            {ridge.intro}
           </p>
           <div class="featured-specs">
-            <div class="spec-item"><span class="spec-label">Spindle</span><span class="spec-val">3 HP Air-Cooled (4×4 / 4×8)</span></div>
-            <div class="spec-item"><span class="spec-label">Table</span><span class="spec-val">Full Vacuum Table</span></div>
-            <div class="spec-item"><span class="spec-label">Frame</span><span class="spec-val">Welded Steel</span></div>
-            <div class="spec-item"><span class="spec-label">Price</span><span class="spec-val spec-price">From $18,400</span></div>
+            <div class="spec-item"><span class="spec-label">Spindle</span><span class="spec-val">10 HP ATC [7.5 kW]</span></div>
+            <div class="spec-item"><span class="spec-label">Tool Change</span><span class="spec-val">Automatic, 8 tools</span></div>
+            <div class="spec-item"><span class="spec-label">Control</span><span class="spec-val">Centroid CNC12 + PC &amp; screen</span></div>
+            <div class="spec-item"><span class="spec-label">Price</span><span class="spec-val spec-price">From {fmtPrice(minPrice(ridge))}</span></div>
           </div>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:32px;">
             <a href="#contact" class="btn btn-primary">Get a Quote</a>
-            <a href="/machines#routers" class="btn btn-dark">View All Routers</a>
+            <a href="/machines/ridge" class="btn btn-dark">See Full Specs</a>
           </div>
         </div>
       </div>
@@ -188,62 +185,24 @@ const softwareLogos = [
       <p class="section-label">Compare Models</p>
       <h2 class="section-title">CNC Router Packages</h2>
       <div class="title-rule"></div>
-      <p class="section-sub">All packages include setup, training, and software — configured exactly to your shop.</p>
+      <p class="section-sub">Every machine includes Centroid CNC12 control, the Elevate AI Assistant, a 12-month warranty and voltage built for your shop.</p>
 
-      <!-- Pricing Cards -->
+      <!-- Pricing Cards (from src/lib/products.js) -->
       <div class="packages-grid">
-        <div class="package-card">
-          <p class="pkg-series">Ascent Series</p>
-          <h3 class="pkg-name">Starter</h3>
-          <div class="pkg-price"><span>$</span>8,400</div>
-          <p class="pkg-per">starting price &nbsp;·&nbsp; <a href="/financing" style="color:var(--accent)">Est. $170/mo</a></p>
-          <p class="pkg-desc">
-            Entry-level CNC router for hobbyists, makers, and small shops. A welded steel base with an aluminum gantry and rack-and-pinion drive.
-          </p>
-          <ul class="pkg-features">
-            <li>220V Single-Phase Power</li>
-            <li>Basic Setup &amp; Commissioning</li>
-            <li>Standard Tooling Package</li>
-            <li>CAD/CAM Software Included</li>
-            <li>1-Year Warranty Included</li>
-          </ul>
-          <a href="#contact" class="btn btn-dark pkg-cta">Request a Quote</a>
-        </div>
-
-        <div class="package-card popular">
-          <div class="popular-badge">Most Popular</div>
-          <p class="pkg-series">Summit Series</p>
-          <h3 class="pkg-name">Production</h3>
-          <div class="pkg-price"><span>$</span>18,400</div>
-          <p class="pkg-per">starting price &nbsp;·&nbsp; <a href="/financing" style="color:var(--accent)">Est. $373/mo</a></p>
-          <p class="pkg-desc">
-            Production-grade router for cabinet shops and sign makers who need
-            reliable daily performance and vacuum hold-down.
-          </p>
-          <ul class="pkg-features">
-            <li>3 HP Air-Cooled (4×4 / 4×8)</li>
-            <li>Full Vacuum Table</li>
-            <li>Welded Steel Frame</li>
-          </ul>
-          <a href="#contact" class="btn btn-primary pkg-cta">Request a Quote</a>
-        </div>
-
-        <div class="package-card">
-          <p class="pkg-series">Apex Series</p>
-          <h3 class="pkg-name">High Production</h3>
-          <div class="pkg-price"><span>$</span>28,400</div>
-          <p class="pkg-per">starting price &nbsp;·&nbsp; <a href="/financing" style="color:var(--accent)">Est. $576/mo</a></p>
-          <p class="pkg-desc">
-            Top-tier machine with full automation — built for shops where
-            speed, precision, and volume are non-negotiable.
-          </p>
-          <ul class="pkg-features">
-            <li>AC Servo Motors</li>
-            <li>12HP Auto Tool Change Spindle</li>
-            <li>Vacuum System</li>
-          </ul>
-          <a href="#contact" class="btn btn-dark pkg-cta">Request a Quote</a>
-        </div>
+        {PRODUCTS.map(p => (
+          <div class={`package-card${p.recommended ? ' popular' : ''}`}>
+            {p.recommended && <div class="popular-badge">★ Recommended</div>}
+            <p class="pkg-series">{p.name}</p>
+            <h3 class="pkg-name">{p.tier}</h3>
+            <div class="pkg-price"><span>$</span>{minPrice(p).toLocaleString('en-US')}</div>
+            <p class="pkg-per">4x8 price &nbsp;·&nbsp; 5x10 and 6.5x10 available</p>
+            <p class="pkg-desc">{p.bestFor}</p>
+            <ul class="pkg-features">
+              {p.highlights.slice(0, 4).map(h => <li>{h}</li>)}
+            </ul>
+            <a href={`/machines/${p.slug}`} class={`btn ${p.recommended ? 'btn-primary' : 'btn-dark'} pkg-cta`}>See Sizes &amp; Specs</a>
+          </div>
+        ))}
       </div>
 
       <!-- Comparison Table -->
@@ -253,23 +212,17 @@ const softwareLogos = [
           <thead>
             <tr>
               <th>Feature</th>
-              <th>Ascent <span>$8.4k</span></th>
-              <th class="popular-col">Summit <span>$18.4k</span></th>
-              <th>Apex <span>$28.4k</span></th>
+              {PRODUCTS.map(p => <th class={p.recommended ? 'popular-col' : ''}>{p.shortName} <span>{fmtPrice(minPrice(p))}</span></th>)}
             </tr>
           </thead>
           <tbody>
-            <tr><td>Power Requirement</td><td>220V</td><td class="popular-col">220V</td><td>220V 3-Phase</td></tr>
-            <tr><td>Spindle HP</td><td>2.5 HP</td><td class="popular-col">3 HP (4×4 / 4×8)</td><td>12HP</td></tr>
-            <tr><td>Tool Change</td><td>Manual</td><td class="popular-col">Manual</td><td>✓ Automatic</td></tr>
-            <tr><td>Vacuum Table</td><td>—</td><td class="popular-col">✓ Full</td><td>✓ Vacuum System</td></tr>
-            <tr><td>Drive System</td><td>Rack &amp; Pinion</td><td class="popular-col">Rack &amp; Pinion</td><td>AC Servo</td></tr>
-            <tr><td>Best For</td><td>Hobbyist / Maker</td><td class="popular-col">Cabinet / Sign Shop</td><td>High-Volume Mfg</td></tr>
+            {['Spindle','Tool Change','Drive Motors','Table & Vacuum','Dust & Bed Clearing','PC & Screen'].map(row => (
+              <tr><td>{row}</td>{PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}>{p.compare[row] || '—'}</td>)}</tr>
+            ))}
+            <tr><td>Best For</td>{PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}>{p.bestFor}</td>)}</tr>
             <tr>
               <td></td>
-              <td><a href="#contact" class="btn btn-dark" style="padding:10px 16px; font-size:0.8rem;">Quote</a></td>
-              <td class="popular-col"><a href="#contact" class="btn btn-primary" style="padding:10px 16px; font-size:0.8rem;">Quote</a></td>
-              <td><a href="#contact" class="btn btn-dark" style="padding:10px 16px; font-size:0.8rem;">Quote</a></td>
+              {PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}><a href="#contact" class={`btn ${p.recommended ? 'btn-primary' : 'btn-dark'}`} style="padding:10px 16px; font-size:0.8rem;">Quote</a></td>)}
             </tr>
           </tbody>
         </table>
@@ -479,11 +432,7 @@ const softwareLogos = [
             <label for="interest">Interested In</label>
             <select id="interest" name="interest">
               <option value="">Select a machine type...</option>
-              <option>CNC Router — Ascent Series ($8,400)</option>
-              <option>CNC Router — Summit Series ($18,400)</option>
-              <option>CNC Router — Apex Series ($28,400)</option>
-              <option>CNC Plasma Table</option>
-              <option>Laser System</option>
+              {PRODUCTS.map(p => <option>{p.name} (from {fmtPrice(minPrice(p))})</option>)}
               <option>Custom Build / Configuration</option>
               <option>General Inquiry</option>
             </select>

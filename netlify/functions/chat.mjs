@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import machineCatalogData from '../../src/lib/machine_catalog.json' assert { type: 'json' };
+import { chatCatalog } from '../../src/lib/products.js';
 
 const HUBSPOT_BASE = 'https://api.hubapi.com';
 const MODEL = 'claude-sonnet-4-5';
@@ -7,7 +7,8 @@ const MAX_ITERATIONS = 10;
 
 // ── Machine Catalog ───────────────────────────────────────────────────────────
 
-const machines = machineCatalogData.machines;
+// Generated from src/lib/products.js — the same data the website renders.
+const machines = chatCatalog();
 
 function getMachineCatalog() {
   return machines
@@ -124,7 +125,7 @@ const TOOL_DEFINITIONS = [
   { name: 'get_machine_catalog', description: 'Return all Elevate CNC machines with name, SKU, price, and line.', input_schema: { type: 'object', properties: {}, required: [] } },
   { name: 'get_machine_details', description: 'Get full details for a machine by SKU.', input_schema: { type: 'object', properties: { sku: { type: 'string', description: 'Machine SKU' } }, required: ['sku'] } },
   { name: 'find_machines_by_budget', description: 'Find machines within a budget range.', input_schema: { type: 'object', properties: { max_budget: { type: 'number' }, min_budget: { type: 'number' } }, required: ['max_budget'] } },
-  { name: 'find_machines_by_line', description: 'Get all machines in a product line. Valid values: APEX, SUMMIT, Ridge, ASCENT, Prime, ION, SPARK, BORELINE, LASER-CO2, LASER-FIBER.', input_schema: { type: 'object', properties: { product_line: { type: 'string' } }, required: ['product_line'] } },
+  { name: 'find_machines_by_line', description: 'Get all sizes of a machine line. Valid values: BASECAMP, RIDGE, SUMMIT.', input_schema: { type: 'object', properties: { product_line: { type: 'string' } }, required: ['product_line'] } },
   { name: 'lookup_contact', description: 'Check if a contact exists in HubSpot by email.', input_schema: { type: 'object', properties: { email: { type: 'string' } }, required: ['email'] } },
   { name: 'create_contact', description: 'Create a new HubSpot contact.', input_schema: { type: 'object', properties: { firstname: { type: 'string' }, lastname: { type: 'string' }, email: { type: 'string' }, phone: { type: 'string' }, company: { type: 'string' }, state: { type: 'string' } }, required: ['firstname', 'lastname', 'email'] } },
   { name: 'create_deal', description: 'Create a deal in HubSpot and associate with a contact.', input_schema: { type: 'object', properties: { deal_name: { type: 'string' }, contact_id: { type: 'string' }, stage_id: { type: 'string' }, amount: { type: 'number' }, machine_interest: { type: 'string' }, qualification_notes: { type: 'string' } }, required: ['deal_name', 'contact_id', 'stage_id'] } },
@@ -183,18 +184,16 @@ Collect these — but do NOT block CRM entry waiting for all of them. Create con
 - What bed size do they need?
 - Budget range (if they say "no budget" or "don't know" — that's fine, note it)
 - Timeline to purchase
-- 220V or 110V power available
+- What power they have in the shop (voltage, single or three-phase). We customize the working voltage to fit their shop.
 
 ## Machine Selection
-- Entry / small shop ($7k-$10k): Ascent or Ridge
-- Production shop ($18k-$25k): Summit 4x4/4x8, Summit 6x12, or Summit ATC
-- Large production ($28k+): APEX series
-- Non-metal cutting/engraving (wood, acrylic, leather): CO2 Laser Series
-- Metal marking/cutting: Fiber Laser Series
-- Plasma (not actively marketed, but quotable if asked): Spark (<$2k), ION/Prime ($3k-$4.5k)
-
-## Laser Pricing Disclaimer
-Laser System prices (CO2 Laser Series, Fiber Laser Series) are PRELIMINARY placeholders, not final. When quoting a laser price, always add a short note like "that's a preliminary figure — I'll get you exact pricing" and still log the deal normally. Do not add this disclaimer for routers or plasma — their prices are final.
+Elevate CNC sells exactly three CNC routers, each in 4x8, 5x10 and 6.5x10. Use the catalog tools for exact prices and SKUs.
+- Elevate Base Camp ($18,400-$27,400): standard router, 4 HP spindle, manual tool change, stepper motors, vacuum table + two 3 HP pumps. Signs, carving, engraving, general cutting.
+- Elevate Ridge ATC-8 ($26,400-$33,400): RECOMMENDED for most shops. 10 HP ATC spindle, 8-tool automatic changer, servo motors, 10 HP vacuum pump, pop-up stops, integrated PC + screen. Cabinet and sign shops running multi-tool jobs.
+- Elevate Summit NX-12 ($32,400-$39,400): production nesting. 12 HP ATC spindle, 12-tool rack on the gantry, 7.4 HP dust collector, bed-clearing vacuum. Optional 9-spindle drill bank +$3,000 (shelf-pin/boring holes).
+- Anything outside these three (non-standard sizes or special configurations): we do custom builds — quote only, log the deal and say Dillon will follow up with pricing.
+Every machine: Centroid CNC12 control, Elevate AI Assistant (helps write programs and diagnoses the machine in real time), 12-month warranty, voltage customized to their shop, about 12 weeks from deposit to delivery.
+Financing is available through our lending partners. NEVER quote interest rates or monthly payments.
 
 ## Pipeline Stage IDs
 - Initial Inquiry: 3372444347

@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { PRODUCTS, fmtPrice, minPrice } from '../lib/products.js';
 ---
 
 <Layout title="Financing" description="Financing options for Elevate CNC machines. Apply for equipment financing and get your CNC machine working for you sooner." currentPage="/financing">
@@ -70,10 +71,8 @@ import Layout from '../layouts/Layout.astro';
           <div style="background: var(--light); padding: 28px; margin-top: 8px; border-left: 3px solid var(--accent);">
             <p style="font-family: var(--font-head); font-weight: 700; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 0.08em; margin-bottom: 12px;">Machine Packages</p>
             <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.8;">
-              Ascent Series — from <strong>$8,400</strong><br />
-              Summit Series — from <strong>$18,400</strong><br />
-              Apex Series — from <strong>$28,400</strong><br />
-              <a href="/#pricing" style="color: var(--accent); font-weight: 600;">View all packages →</a>
+              {PRODUCTS.map(p => <>{p.name} — from <strong>{fmtPrice(minPrice(p))}</strong><br /></>)}
+              <a href="/machines" style="color: var(--accent); font-weight: 600;">Compare all machines →</a>
             </p>
           </div>
         </div>
@@ -147,11 +146,7 @@ import Layout from '../layouts/Layout.astro';
               <label for="fin-machine">Machine Package *</label>
               <select id="fin-machine" name="machine" required>
                 <option value="">Select a machine...</option>
-                <option>CNC Router — Ascent Series ($8,400)</option>
-                <option>CNC Router — Summit Series ($18,400)</option>
-                <option>CNC Router — Apex Series ($28,400)</option>
-                <option>CNC Plasma Table</option>
-                <option>Laser System</option>
+                {PRODUCTS.map(p => <option>{p.name} (from {fmtPrice(minPrice(p))})</option>)}
                 <option>Custom Build / Configuration</option>
               </select>
             </div>
