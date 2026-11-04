@@ -1,0 +1,287 @@
+/**
+ * The Elevate CNC product lineup — the ONLY machines the site sells.
+ *
+ * Single source of truth for:
+ *   - /machines (cards + comparison table)
+ *   - /machines/[slug] (detail pages)
+ *   - the homepage packages + quote form
+ *   - the Dwight sales chat (netlify/functions/chat.mjs)
+ *
+ * Prices are owner-set sale prices (match the Elevate CNC Router Comparison
+ * sheet, 2026-11-04). Change a price here and every page + Dwight follow.
+ * Specs use imperial units with metric in brackets.
+ */
+
+export const LEAD_TIME = 'About 12 weeks from deposit';
+export const WARRANTY = '12-month warranty';
+export const FINANCING = 'Financing available through our lending partners';
+
+export const AI_ASSISTANT =
+  'Every Elevate CNC machine is sold with AI assistant capability. It helps you customize and write programs and diagnoses the machine in real time.';
+
+export const PRODUCTS = [
+  {
+    slug: 'base-camp',
+    line: 'BASECAMP',
+    name: 'Elevate Base Camp',
+    shortName: 'Base Camp',
+    tier: 'Standard Router',
+    badge: 'ENTRY',
+    cls: 'badge-entry',
+    image: '/images/machines/base-camp.jpg',
+    tagline: 'Standard CNC Router with Vacuum Hold-Down',
+    intro:
+      'A straightforward, all-steel CNC router with a vacuum table, two vacuum pumps, auto lube, a tool sensor and Centroid CNC12 control. Load a bit, clamp with vacuum, and cut.',
+    bestFor: 'Signs, carving, engraving and general cutting in wood, acrylic and aluminum.',
+    highlights: [
+      '4 HP air-cooled spindle [3 kW]',
+      'Manual tool change',
+      'Stepper motor drives',
+      'Vacuum table + two 3 HP vacuum pumps',
+      '7.9 in Z travel · auto lube · tool sensor',
+      'Centroid CNC12 control',
+    ],
+    keySpecs: [
+      { label: 'Spindle', value: '4 HP [3 kW]' },
+      { label: 'Tool Change', value: 'Manual' },
+      { label: 'Vacuum', value: 'Two 3 HP pumps' },
+      { label: 'Control', value: 'Centroid CNC12' },
+    ],
+    sizes: [
+      { size: '4 ft x 8 ft', sku: 'ECR-BC-48', price: 18400, area: '51 x 98 in' },
+      { size: '5 ft x 10 ft', sku: 'ECR-BC-510', price: 23400, area: '59 x 118 in' },
+      { size: '6.5 ft x 10 ft', sku: 'ECR-BC-610', price: 27400, area: '79 x 118 in' },
+    ],
+    addOns: [],
+    specs: [
+      { heading: 'Spindle & Tooling', items: [
+        '4 HP air-cooled spindle [3 kW]',
+        '4 HP spindle drive (VFD) [3 kW]',
+        'Manual tool change',
+        'Tool length sensor',
+        'Router bits + accessory box included',
+      ] },
+      { heading: 'Motion', items: [
+        'Stepper motor drives',
+        'Helical rack & pinion X/Y, ball screw Z',
+        'Precision square linear rails',
+        '984 in/min max travel [25 m/min]',
+        '7.9 in Z travel [200 mm]',
+        'All-steel construction',
+        'Automatic lubrication',
+      ] },
+      { heading: 'Table & Hold-Down', items: [
+        'Vacuum table',
+        'Two 3 HP vacuum pumps, 6 HP total [2 x 2.2 kW]',
+      ] },
+      { heading: 'Control & Power', items: [
+        'Centroid CNC12 control',
+        'Elevate AI Assistant: programming help + real-time diagnostics',
+        'Working voltage customized to your shop',
+        '12-month warranty',
+      ] },
+    ],
+    compare: {
+      Spindle: '4 HP [3 kW]',
+      'Tool Change': 'Manual',
+      'Drive Motors': 'Stepper',
+      'Table & Vacuum': 'Vacuum table, two 3 HP pumps',
+      'Dust & Bed Clearing': null,
+      'Z Travel': '7.9 in',
+      Speed: '984 in/min travel',
+      Control: 'Centroid CNC12',
+      'PC & Screen': null,
+    },
+  },
+  {
+    slug: 'ridge',
+    line: 'RIDGE',
+    name: 'Elevate Ridge ATC-8',
+    shortName: 'Ridge ATC-8',
+    tier: 'Automatic Tool Change',
+    badge: 'RECOMMENDED',
+    cls: 'badge-mid',
+    recommended: true,
+    image: '/images/machines/ridge.jpg',
+    tagline: '8-Tool Automatic Tool Change CNC Router',
+    intro:
+      'An 8-position automatic tool changer, a 10 HP ATC spindle, servo motors and a hybrid vacuum + T-slot table. Run V-bit, end mill and engraving work in one job without stopping to swap tools.',
+    bestFor: 'Cabinet and sign shops running jobs that need several tools per part.',
+    upgradeLine: 'Step up from Base Camp: automatic 8-tool changer, 2.5x the spindle power, servo motors, a 10 HP vacuum pump, pop-up stops and a built-in PC + screen.',
+    highlights: [
+      '10 HP HQD air-cooled ATC spindle [7.5 kW]',
+      '8-position automatic tool rack',
+      '2 HP Leadshine servo motors · 10 HP Fuling VFD',
+      'Hybrid vacuum + T-slot table, 10 HP vacuum pump',
+      'Pneumatic pop-up material stops',
+      '10.2 in Z travel · auto lube · tool sensor',
+      'Centroid CNC12 control · integrated PC + screen',
+    ],
+    keySpecs: [
+      { label: 'Spindle', value: '10 HP ATC [7.5 kW]' },
+      { label: 'Tool Change', value: 'Automatic, 8 tools' },
+      { label: 'Motors', value: '2 HP servo' },
+      { label: 'Control', value: 'Centroid CNC12' },
+    ],
+    sizes: [
+      { size: '4 ft x 8 ft', sku: 'ECR-RG8-48', price: 26400, area: '51 x 98 in' },
+      { size: '5 ft x 10 ft', sku: 'ECR-RG8-510', price: 29400, area: '59 x 118 in' },
+      { size: '6.5 ft x 10 ft', sku: 'ECR-RG8-610', price: 33400, area: '79 x 118 in' },
+    ],
+    addOns: [],
+    specs: [
+      { heading: 'Spindle & Tooling', items: [
+        '10 HP HQD air-cooled ATC spindle [7.5 kW]',
+        '10 HP Fuling spindle drive (VFD) [7.5 kW]',
+        'Automatic tool change, 8-position rack',
+        'Tool length sensor',
+        'Router bits + accessory box included',
+      ] },
+      { heading: 'Motion', items: [
+        '2 HP Leadshine servo motors [1500 W]',
+        'German 1.5-module helical rack & pinion X/Y',
+        'TBI ball screw Z',
+        '25 mm square linear rails, X/Y/Z',
+        '2,362 in/min rapid [60 m/min] · 1,575 in/min working [40 m/min]',
+        '10.2 in Z travel [260 mm]',
+        'Heavy-duty structure',
+        'Automatic lubrication',
+      ] },
+      { heading: 'Table & Hold-Down', items: [
+        'Hybrid vacuum + T-slot table',
+        '10 HP vacuum pump [7.5 kW]',
+        'Pneumatic pop-up material alignment pins',
+      ] },
+      { heading: 'Control & Power', items: [
+        'Centroid CNC12 control',
+        'Integrated PC + screen included',
+        'Elevate AI Assistant: programming help + real-time diagnostics',
+        'Working voltage customized to your shop',
+        '12-month warranty',
+      ] },
+    ],
+    compare: {
+      Spindle: '10 HP ATC [7.5 kW]',
+      'Tool Change': 'Automatic, 8 tools',
+      'Drive Motors': '2 HP servo',
+      'Table & Vacuum': 'Hybrid vacuum + T-slot, 10 HP pump',
+      'Dust & Bed Clearing': null,
+      'Z Travel': '10.2 in',
+      Speed: '2,362 in/min rapid',
+      Control: 'Centroid CNC12',
+      'PC & Screen': 'Integrated PC + screen',
+    },
+  },
+  {
+    slug: 'summit',
+    line: 'SUMMIT',
+    name: 'Elevate Summit NX-12',
+    shortName: 'Summit NX-12',
+    tier: 'ATC Nesting',
+    badge: 'PRODUCTION',
+    cls: 'badge-pro',
+    image: '/images/machines/summit.jpg',
+    tagline: '12-Tool ATC Nesting CNC Router',
+    intro:
+      'A production nesting machine with a 12 HP ATC spindle, a 12-position tool rack that rides with the gantry, a dust collector and a bed-clearing vacuum system on a heavy-duty steel gantry.',
+    bestFor: 'Production cabinet nesting and door milling.',
+    upgradeLine: '+$6,000 over Ridge adds: bigger 12 HP spindle, dust collector, bed-clearing vacuum and 4 more tools.',
+    highlights: [
+      '12 HP HQD air-cooled ATC spindle [9 kW]',
+      '12-position tool rack that rides with the gantry',
+      '10 HP vacuum pump + 7.4 HP 3-bag dust collector',
+      'Bed-clearing vacuum system',
+      'Heavy-duty steel gantry · 2 HP servo motors',
+      'Pop-up stops · auto lube · tool sensor',
+      'Centroid CNC12 control · integrated PC + screen',
+    ],
+    keySpecs: [
+      { label: 'Spindle', value: '12 HP ATC [9 kW]' },
+      { label: 'Tool Change', value: 'Automatic, 12 tools' },
+      { label: 'Dust', value: '7.4 HP collector' },
+      { label: 'Control', value: 'Centroid CNC12' },
+    ],
+    sizes: [
+      { size: '4 ft x 8 ft', sku: 'ECR-SM12-48', price: 32400, area: '51 x 98 in' },
+      { size: '5 ft x 10 ft', sku: 'ECR-SM12-510', price: 35400, area: '59 x 118 in' },
+      { size: '6.5 ft x 10 ft', sku: 'ECR-SM12-610', price: 39400, area: '79 x 118 in' },
+    ],
+    addOns: [
+      { name: '9-spindle vertical drill bank (5 + 4)', price: 3000, note: 'For shelf-pin and boring holes' },
+    ],
+    specs: [
+      { heading: 'Spindle & Tooling', items: [
+        '12 HP HQD air-cooled ATC spindle [9 kW]',
+        '15 HP Fuling spindle drive (VFD) [11 kW]',
+        'Automatic tool change, 12-position rack (rides with gantry)',
+        'Tool length sensor',
+        'Optional 9-spindle drill bank (5 + 4): +$3,000',
+        'Router bits + accessory box included',
+      ] },
+      { heading: 'Motion', items: [
+        '2 HP Leadshine servo motors [1500 W]',
+        'German 1.5-module helical rack & pinion X/Y',
+        'TBI ball screw Z',
+        '25 mm square linear rails, X/Y/Z',
+        '2,559 in/min rapid [65 m/min] · 1,575 in/min working [40 m/min]',
+        '10.2 in Z travel [260 mm]',
+        'Heavy-duty structure with steel crossbeam',
+        'Automatic lubrication',
+      ] },
+      { heading: 'Table, Hold-Down & Dust', items: [
+        'Hybrid vacuum + T-slot table',
+        '10 HP vacuum pump [7.5 kW]',
+        '7.4 HP three-bag dust collector [5.5 kW]',
+        'Bed-clearing vacuum system',
+        'Pneumatic pop-up material alignment pins',
+      ] },
+      { heading: 'Control & Power', items: [
+        'Centroid CNC12 control',
+        'Integrated PC + screen included',
+        'Elevate AI Assistant: programming help + real-time diagnostics',
+        'Working voltage customized to your shop',
+        '12-month warranty',
+      ] },
+    ],
+    compare: {
+      Spindle: '12 HP ATC [9 kW]',
+      'Tool Change': 'Automatic, 12 tools',
+      'Drive Motors': '2 HP servo',
+      'Table & Vacuum': 'Hybrid vacuum + T-slot, 10 HP pump',
+      'Dust & Bed Clearing': '7.4 HP dust collector + bed-clearing vacuum',
+      'Z Travel': '10.2 in',
+      Speed: '2,559 in/min rapid',
+      Control: 'Centroid CNC12',
+      'PC & Screen': 'Integrated PC + screen',
+    },
+  },
+];
+
+export const COMPARE_ROWS = [
+  'Spindle', 'Tool Change', 'Drive Motors', 'Table & Vacuum', 'Dust & Bed Clearing',
+  'Z Travel', 'Speed', 'Control', 'PC & Screen',
+];
+
+export const fmtPrice = (n) => '$' + Number(n).toLocaleString('en-US');
+export const minPrice = (p) => Math.min(...p.sizes.map(s => s.price));
+export const maxPrice = (p) => Math.max(...p.sizes.map(s => s.price));
+export const productBySlug = (slug) => PRODUCTS.find(p => p.slug === slug) || null;
+
+/** Flat SKU list (one row per size, plus add-ons) for the Dwight sales chat. */
+export function chatCatalog() {
+  const rows = [];
+  for (const p of PRODUCTS) {
+    const desc = [
+      `${p.name} — ${p.tagline}.`,
+      p.intro,
+      `Best for: ${p.bestFor}`,
+      ...p.specs.map(s => `${s.heading}: ${s.items.join('; ')}`),
+      p.addOns.length ? `Add-ons: ${p.addOns.map(a => `${a.name} +$${a.price.toLocaleString()}`).join('; ')}` : '',
+      `Lead time: ${LEAD_TIME}. ${WARRANTY}. ${FINANCING} (do not quote rates or monthly payments).`,
+    ].filter(Boolean).join('\n');
+    for (const s of p.sizes) {
+      rows.push({ name: `${p.name} ${s.size} (${s.area} working area)`, sku: s.sku, price: s.price, line: p.line, description: desc });
+    }
+  }
+  return rows;
+}

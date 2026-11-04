@@ -1735,3 +1735,23 @@ a { color: inherit; text-decoration: none; }
 .machine-card-actions { display: flex; gap: 10px; margin-top: auto; padding-top: 18px; }
 .machine-card-btn { flex: 1; justify-content: center; padding: 11px 14px; font-size: 0.8rem; }
 @media (max-width: 520px) { .machine-card-actions { flex-direction: column; } }
+
+/* ── Three-machine lineup (src/lib/products.js) ───────────────────────── */
+.photo-slot--product { display: block; background: #fff; border-bottom: 1px solid var(--border); }
+.photo-slot--product img { object-fit: contain; padding: 10px; }
+.machine-card-highlights { list-style: none; padding: 14px 0; margin: 0 0 12px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.machine-card-highlights li { font-size: 0.86rem; color: var(--text); padding-left: 14px; position: relative; line-height: 1.4; }
+.machine-card-highlights li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 6px; height: 6px; background: var(--accent); }
+.machine-card-bestfor { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px; }
+.machine-card-bestfor strong { font-family: var(--font-head); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; }
+.machine-card-upgrade { font-size: 0.82rem; line-height: 1.45; color: var(--dark); background: var(--accent-light); border-left: 3px solid var(--accent); padding: 8px 10px; margin-bottom: 12px; }
+.machine-card-prices { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: auto; }
+.machine-card-prices td { padding: 7px 0; border-top: 1px solid var(--border); }
+.machine-card-prices .mcp-price { text-align: right; font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; color: var(--dark); white-space: nowrap; }
+.machine-card-prices .mcp-addon td { font-size: 0.8rem; color: var(--accent-dark); background: #fff8e6; padding: 7px 8px; }
+.machine-card-prices .mcp-addon .mcp-price { font-size: 0.9rem; }
+.machine-card-actions { margin-top: 16px; }
+.lineup-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 36px; }
+.lineup-fact { background: var(--light); border-left: 3px solid var(--accent); padding: 14px 16px; }
+.lineup-fact strong { display: block; font-family: var(--font-head); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; }
+.lineup-fact span { font-size: 0.9rem; color: var(--text); }

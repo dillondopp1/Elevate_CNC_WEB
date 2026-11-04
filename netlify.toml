@@ -5,3 +5,24 @@
 [functions]
   node_bundler = "esbuild"
   directory = "netlify/functions"
+
+# Retired machines (2026-11-04: lineup is now Base Camp / Ridge ATC-8 / Summit NX-12)
+[[redirects]]
+  from = "/machines/ascent"
+  to = "/machines"
+  status = 301
+
+[[redirects]]
+  from = "/machines/summit-atc"
+  to = "/machines/summit"
+  status = 301
+
+[[redirects]]
+  from = "/machines/apex"
+  to = "/machines"
+  status = 301
+
+[[redirects]]
+  from = "/machines/laser/*"
+  to = "/machines"
+  status = 301

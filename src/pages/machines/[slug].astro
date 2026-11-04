@@ -1,65 +1,21 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import {
-  fetchZohoItems,
-  categorizeMachines,
-  monthlyPayment,
-  getWorkingArea,
-  getSeries,
-  getSize,
-  parseSpecSections,
-} from '../../lib/zoho.js';
-import { META, ROUTER_SLUGS } from '../../lib/machine_meta.js';
-import PhotoSlot from '../../components/PhotoSlot.astro';
+import { PRODUCTS, fmtPrice, minPrice, maxPrice, LEAD_TIME, FINANCING } from '../../lib/products.js';
 import TrustBand from '../../components/TrustBand.astro';
 
-export async function getStaticPaths() {
-  const items = await fetchZohoItems();
-  const { routers } = categorizeMachines(items);
-
-  const bySeries = {};
-  routers.forEach(m => {
-    const key = getSeries(m.name);
-    if (!bySeries[key]) bySeries[key] = [];
-    bySeries[key].push(m);
-  });
-
-  return Object.entries(ROUTER_SLUGS)
-    .filter(([, seriesName]) => bySeries[seriesName]?.length)
-    .map(([slug, seriesName]) => ({
-      params: { slug },
-      props: {
-        seriesName,
-        variants: bySeries[seriesName].slice().sort((a, b) => a.rate - b.rate),
-      },
-    }));
+export function getStaticPaths() {
+  return PRODUCTS.map(p => ({ params: { slug: p.slug }, props: { p } }));
 }
 
-const { seriesName, variants } = Astro.props;
-const meta = META[seriesName];
-
-function fmt(n) {
-  return '$' + Number(n).toLocaleString('en-US');
-}
-
-const minPrice = Math.min(...variants.map(v => v.rate));
-const maxPrice = Math.max(...variants.map(v => v.rate));
-
-// The priciest/most-equipped configuration usually has the fullest description — use it as the reference spec sheet.
-const referenceVariant = variants[variants.length - 1];
-const specs = parseSpecSections(referenceVariant.description);
-const article = /^[AEIOU]/.test(seriesName) ? 'an' : 'a';
-
-const slugOrder = Object.keys(ROUTER_SLUGS);
-const currentSlug = slugOrder.find(s => ROUTER_SLUGS[s] === seriesName);
-const idx = slugOrder.indexOf(currentSlug);
-const prevSlug = idx > 0 ? slugOrder[idx - 1] : null;
-const nextSlug = idx < slugOrder.length - 1 ? slugOrder[idx + 1] : null;
+const { p } = Astro.props;
+const idx = PRODUCTS.findIndex(x => x.slug === p.slug);
+const prev = idx > 0 ? PRODUCTS[idx - 1] : null;
+const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
 ---
 
 <Layout
-  title={`${seriesName} CNC Router`}
-  description={`${seriesName} — ${meta.tagline}. ${meta.intro}`}
+  title={`${p.name} CNC Router`}
+  description={`${p.name} — ${p.tagline}. ${p.intro}`}
   currentPage="/machines"
 >
 
@@ -67,10 +23,10 @@ const nextSlug = idx < slugOrder.length - 1 ? slugOrder[idx + 1] : null;
   <div class="page-hero">
     <div class="page-hero-inner">
       <p class="page-hero-label">
-        <a href="/machines" style="color: inherit;">// Machines</a> / {seriesName}
+        <a href="/machines" style="color: inherit;">// Machines</a> / {p.shortName}
       </p>
-      <h1 class="page-hero-title">{seriesName}</h1>
-      <p class="page-hero-sub">{meta.tagline}</p>
+      <h1 class="page-hero-title">{p.name}</h1>
+      <p class="page-hero-sub">{p.tagline}</p>
     </div>
   </div>
 
@@ -79,29 +35,27 @@ const nextSlug = idx < slugOrder.length - 1 ? slugOrder[idx + 1] : null;
     <div class="container">
       <div class="model-overview">
         <div>
-          <span class={`s-badge ${meta.cls}`}>{meta.badge}</span>
-          <PhotoSlot src={meta.image} alt={seriesName} label={seriesName} />
+          <span class={`s-badge ${p.cls}`}>{p.recommended ? '★ Recommended' : p.tier}</span>
+          <div class="photo-slot photo-slot--product" style="margin-top:12px;"><img src={p.image} alt={`${p.name} CNC router`} /></div>
           <dl class="spec-strip">
-            {meta.keySpecs?.map((s: any) => (
+            {p.keySpecs.map((s: any) => (
               <div class="spec-strip-item">
                 <dt>{s.label}</dt>
                 <dd>{s.value}</dd>
               </div>
             ))}
           </dl>
-          <p class="model-intro">{meta.intro}</p>
-          {meta.bestFor && (
-            <p class="model-bestfor"><strong>Best suited for:</strong> {meta.bestFor}</p>
-          )}
+          <p class="model-intro">{p.intro}</p>
+          <p class="model-bestfor"><strong>Best suited for:</strong> {p.bestFor}</p>
+          {p.upgradeLine && <p class="machine-card-upgrade" style="margin-top:16px;">{p.upgradeLine}</p>}
         </div>
         <div class="model-price-box">
-          <span class="spec-label">Starting At</span>
-          <div class="model-price">
-            {variants.length > 1 ? `${fmt(minPrice)} – ${fmt(maxPrice)}` : fmt(minPrice)}
-          </div>
-          <p class="model-price-sub">{variants.length} configuration{variants.length > 1 ? 's' : ''} available</p>
+          <span class="spec-label">Price</span>
+          <div class="model-price">{fmtPrice(minPrice(p))} – {fmtPrice(maxPrice(p))}</div>
+          <p class="model-price-sub">{p.sizes.length} table sizes · {LEAD_TIME.toLowerCase()}</p>
           <a href="/#contact" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px;">Get a Quote</a>
           <a href="/financing" class="btn btn-outline" style="width:100%; justify-content:center; margin-top:10px; color:var(--dark); border-color:var(--border);">See Financing Options</a>
+          <p class="model-price-sub" style="margin-top:12px;">{FINANCING}.</p>
         </div>
       </div>
     </div>
@@ -114,75 +68,67 @@ const nextSlug = idx < slugOrder.length - 1 ? slugOrder[idx + 1] : null;
       <h2 class="section-title">Available Sizes &amp; Pricing</h2>
       <div class="title-rule"></div>
       <div class="variants-grid">
-        {variants.map(v => {
-          const size = getSize(v.name);
-          const area = getWorkingArea(v.description);
-          const mo   = monthlyPayment(v.rate);
-          return (
-            <div class="variant-card">
-              <div class="vc-size">{size}</div>
-              {area && <div class="vc-area">{area} working area</div>}
-              <div class="vc-price">{fmt(v.rate)}</div>
-              <div class="vc-monthly">Est. {fmt(mo)}/mo*</div>
-              <a href="/#contact" class="btn btn-primary vc-btn">Get a Quote</a>
-            </div>
-          );
-        })}
+        {p.sizes.map((v: any) => (
+          <div class="variant-card">
+            <div class="vc-size">{v.size}</div>
+            <div class="vc-area">{v.area} working area</div>
+            <div class="vc-price">{fmtPrice(v.price)}</div>
+            <div class="vc-monthly">SKU {v.sku}</div>
+            <a href="/#contact" class="btn btn-primary vc-btn">Get a Quote</a>
+          </div>
+        ))}
       </div>
-      <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 16px;">
-        *Monthly payment estimates based on 60-month term at ~8% APR. Subject to credit approval.
-      </p>
+      {p.addOns.length > 0 && (
+        <div class="lineup-facts" style="margin-top:20px;">
+          {p.addOns.map((a: any) => (
+            <div class="lineup-fact"><strong>Add-on · +{fmtPrice(a.price)}</strong><span>{a.name}. {a.note}.</span></div>
+          ))}
+        </div>
+      )}
     </div>
   </section>
 
   <TrustBand />
 
   <!-- Full Specifications -->
-  {specs.sections.length > 0 && (
-    <section style="padding: 0 24px 64px; background: var(--light);">
-      <div class="container">
-        <p class="section-label">Full Specifications</p>
-        <h2 class="section-title">What's Included</h2>
-        <div class="title-rule"></div>
-        <p class="section-sub">Reference configuration: {getSize(referenceVariant.name)} {seriesName}.</p>
-        <div class="spec-sections">
-          {specs.sections.map(section => (
-            <div class="spec-section">
-              <h3 class="spec-section-heading">{section.heading}</h3>
-              <ul class="spec-section-list">
-                {section.items.map(item => <li>{item}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
+  <section style="padding: 0 24px 64px; background: var(--light);">
+    <div class="container">
+      <p class="section-label">Full Specifications</p>
+      <h2 class="section-title">What's Included</h2>
+      <div class="title-rule"></div>
+      <div class="spec-sections">
+        {p.specs.map((section: any) => (
+          <div class="spec-section">
+            <h3 class="spec-section-heading">{section.heading}</h3>
+            <ul class="spec-section-list">
+              {section.items.map((item: string) => <li>{item}</li>)}
+            </ul>
+          </div>
+        ))}
       </div>
-    </section>
-  )}
+    </div>
+  </section>
 
   <!-- Custom CTA -->
   <section style="padding: var(--section-pad); background: var(--dark);">
     <div class="container text-center">
       <p class="section-label">Custom</p>
-      <h2 class="section-title white">Need {article} {seriesName} Built to Different Specs?</h2>
+      <h2 class="section-title white">Need the {p.shortName} Built to Different Specs?</h2>
       <div class="title-rule"></div>
       <p class="section-sub" style="color: #aaa;">
-        Different table size, drive system, tooling, or accessories — we configure every machine to the shop that's buying it.
+        Different table size, tooling, or accessories — we configure every machine to the shop that's buying it.
       </p>
       <a href="/#contact" class="btn btn-primary" style="margin-top: 32px;">Talk to Us About This Machine</a>
     </div>
   </section>
 
-  <!-- Related series nav -->
+  <!-- Related machine nav -->
   <section style="padding: 40px 24px; background: var(--white);">
     <div class="container">
       <div class="model-nav">
-        {prevSlug
-          ? <a href={`/machines/${prevSlug}`} class="model-nav-link">← {ROUTER_SLUGS[prevSlug]}</a>
-          : <span></span>}
+        {prev ? <a href={`/machines/${prev.slug}`} class="model-nav-link">← {prev.name}</a> : <span></span>}
         <a href="/machines" class="model-nav-link model-nav-center">All Machines</a>
-        {nextSlug
-          ? <a href={`/machines/${nextSlug}`} class="model-nav-link model-nav-right">{ROUTER_SLUGS[nextSlug]} →</a>
-          : <span></span>}
+        {next ? <a href={`/machines/${next.slug}`} class="model-nav-link model-nav-right">{next.name} →</a> : <span></span>}
       </div>
     </div>
   </section>

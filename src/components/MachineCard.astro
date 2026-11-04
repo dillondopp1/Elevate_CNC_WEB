@@ -1,51 +1,44 @@
 ---
-import PhotoSlot from './PhotoSlot.astro';
-import { monthlyPayment, getSize } from '../lib/zoho.js';
+/**
+ * One card per machine on /machines. Data comes from src/lib/products.js.
+ */
+import { fmtPrice } from '../lib/products.js';
 
 export interface Props {
-  seriesName: string;
-  meta: any;
-  variants: any[];
-  detailHref?: string | null;
-  featured?: boolean;
+  product: any;
 }
-const { seriesName, meta, variants, detailHref = null, featured = false } = Astro.props;
-
-const fmt = (n: number) => '$' + Number(n).toLocaleString('en-US');
-const prices = variants.map(v => v.rate);
-const minPrice = Math.min(...prices);
-const maxPrice = Math.max(...prices);
-const sizes = variants.map(v => getSize(v.name));
+const { product: p } = Astro.props;
 ---
-<article class={`machine-card${featured ? ' machine-card--featured' : ''}`}>
-  {featured && <div class="machine-card-flag">Most Popular</div>}
-  <PhotoSlot src={meta.image} alt={seriesName} label={seriesName} />
+<article class={`machine-card${p.recommended ? ' machine-card--featured' : ''}`}>
+  {p.recommended && <div class="machine-card-flag">★ Recommended</div>}
+  <a href={`/machines/${p.slug}`} class="photo-slot photo-slot--product" aria-label={`${p.name} details`}>
+    <img src={p.image} alt={`${p.name} CNC router`} loading="lazy" />
+  </a>
   <div class="machine-card-body">
-    <span class={`s-badge ${meta.cls}`}>{meta.badge}</span>
-    <h3 class="machine-card-name">{seriesName}</h3>
-    <p class="machine-card-tag">{meta.tagline}</p>
+    <span class={`s-badge ${p.cls}`}>{p.tier}</span>
+    <h3 class="machine-card-name">{p.name}</h3>
+    <p class="machine-card-tag">{p.tagline}</p>
 
-    {meta.keySpecs?.length > 0 && (
-      <dl class="machine-card-specs">
-        {meta.keySpecs.map((s: any) => (
-          <div class="machine-card-spec">
-            <dt>{s.label}</dt>
-            <dd>{s.value}</dd>
-          </div>
+    <ul class="machine-card-highlights">
+      {p.highlights.map((h: string) => <li>{h}</li>)}
+    </ul>
+
+    <p class="machine-card-bestfor"><strong>Best for:</strong> {p.bestFor}</p>
+    {p.upgradeLine && <p class="machine-card-upgrade">{p.upgradeLine}</p>}
+
+    <table class="machine-card-prices">
+      <tbody>
+        {p.sizes.map((s: any) => (
+          <tr><td>{s.size}</td><td class="mcp-price">{fmtPrice(s.price)}</td></tr>
         ))}
-      </dl>
-    )}
-
-    <div class="machine-card-price">
-      <span class="machine-card-price-value">
-        {prices.length > 1 ? `${fmt(minPrice)} – ${fmt(maxPrice)}` : fmt(minPrice)}
-      </span>
-      <span class="machine-card-price-mo">Est. {fmt(monthlyPayment(minPrice))}/mo</span>
-    </div>
-    <p class="machine-card-sizes">{sizes.length} size{sizes.length > 1 ? 's' : ''}: {sizes.join(' · ')}</p>
+        {p.addOns.map((a: any) => (
+          <tr class="mcp-addon"><td>Add-on: {a.name}</td><td class="mcp-price">+{fmtPrice(a.price)}</td></tr>
+        ))}
+      </tbody>
+    </table>
 
     <div class="machine-card-actions">
-      {detailHref && <a href={detailHref} class="btn btn-dark machine-card-btn">View Full Specs</a>}
+      <a href={`/machines/${p.slug}`} class="btn btn-dark machine-card-btn">View Full Specs</a>
       <a href="/#contact" class="btn btn-primary machine-card-btn">Get a Quote</a>
     </div>
   </div>
