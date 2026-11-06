@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { COMPANY_ADDRESS as A } from '../lib/products.js';
 
 const updated = 'November 6, 2026';
 ---
@@ -119,8 +120,9 @@ const updated = 'November 6, 2026';
 
       <h2>Contact</h2>
       <p>
-        Elevate CNC<br />
-        Shelley, Idaho, USA<br />
+        {A.name}<br />
+        {A.street}<br />
+        {A.city}, {A.state} {A.zip}<br />
         <a href="tel:+12085571587">(208) 557-1587</a><br />
         <a href="mailto:info@elevatecnc.com">info@elevatecnc.com</a>
       </p>

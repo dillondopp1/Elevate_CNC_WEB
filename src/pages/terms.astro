@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { LEAD_TIME, WARRANTY, FINANCING } from '../lib/products.js';
+import { LEAD_TIME, WARRANTY, FINANCING, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, SALE_TERMS, WARRANTY_WEAR_ITEMS, COMPANY_ADDRESS as A } from '../lib/products.js';
 
 const updated = 'November 6, 2026';
 ---
@@ -19,21 +19,35 @@ const updated = 'November 6, 2026';
     <div class="container legal-body">
 
       <p>
-        These terms cover your use of the Elevate CNC website. They are not your purchase contract —
-        if you buy a machine, the written quote and invoice we sign with you govern that sale, and
-        they take priority over anything on this site.
+        These terms cover your use of the Elevate CNC website. They are not your purchase contract.
+        If you buy a machine, our full <strong>Terms and Conditions of Sale accompany every quote and
+        govern the sale</strong>, together with the written quote and invoice. They take priority over
+        anything on this site. The summary below is for convenience.
       </p>
 
       <h2>Pricing</h2>
       <p>
         We publish our prices because we think you deserve to see a real number before you call.
-        Those prices are current at the time of publishing and can change — steel, electronics, and
-        freight all move. A price becomes firm when we put it on a written quote for you.
+        Published prices can change before you order. A price on a written quote is valid for
+        <strong>{PRICE_VALID_DAYS} days</strong>. Once the machine is paid in full, the price is fixed:
+        we do not increase it for later changes in tariffs, duties or freight.
       </p>
       <p>
-        Prices shown are for the machine and the options listed. Unless a quote says otherwise, they
-        do not include freight, rigging, electrical hookup, dust collection ducting, tooling beyond
-        what's listed, or sales tax.
+        Prices shown are for the machine and the options listed. Freight is quoted separately by
+        destination (see Delivery below), and taxes are not included.
+      </p>
+
+      <h2>Payment</h2>
+      <p>
+        {PAYMENT_TERMS}. There is no deposit. Payment may be made by you or by your leasing or
+        finance company.
+      </p>
+
+      <h2>Taxes</h2>
+      <p>
+        Prices exclude sales, use and similar taxes. Taxes are the purchaser's responsibility.
+        Idaho sales tax applies to machines delivered in Idaho and is calculated on your written quote.
+        We accept valid resale and exemption certificates.
       </p>
 
       <h2>Quotes</h2>
@@ -41,22 +55,45 @@ const updated = 'November 6, 2026';
         The quote builder on this site produces an estimate from published pricing. It is a starting
         point, not a binding offer. We review each request personally and send you a written quote.
         If something about your shop, size, or configuration changes the number, we'll tell you
-        before you commit — not after.
+        before you commit, not after.
       </p>
 
-      <h2>Lead time and delivery</h2>
+      <h2>Lead time and cancellation</h2>
       <p>
-        Our typical lead time is <strong>{LEAD_TIME.toLowerCase()}</strong>. That is an estimate based on
-        normal conditions, not a guarantee. Supplier delays, freight, and customs can move it. We'll
-        keep you informed if your build slips.
+        Our typical lead time is <strong>{LEAD_TIME.toLowerCase()}</strong>. Lead time runs from payment.
+        It is an estimate, not a guarantee. If your machine has not shipped within
+        <strong> {SALE_TERMS.cancelAfterDays} days of payment</strong>, you may cancel in writing and
+        receive a full refund.
+      </p>
+
+      <h2>Delivery, risk of loss and acceptance</h2>
+      <p>
+        Freight is priced by distance from Idaho:
+        {FREIGHT_ZONES.map((z, i) => <>{i > 0 ? '; ' : ' '}{z.label.toLowerCase()}, ${z.price.toLocaleString('en-US')}</>)}.
+        Freight to Idaho or to destinations outside the lower 48 is quoted separately.
+      </p>
+      <p>
+        Risk of loss passes to you on delivery to the ship-to address. Inspect the shipment at
+        delivery and note any visible damage on the delivery receipt. Freight damage must be reported
+        within <strong>{SALE_TERMS.freightDamageReportDays} days</strong>, and we file the carrier claim.
+        You are responsible for site preparation, including electrical service installed by a licensed
+        electrician, compressed air, a level floor, delivery access, and a forklift or other means to
+        unload. The machine is accepted on completion of training, or {SALE_TERMS.acceptanceDays} days
+        after delivery, unless you report a defect in writing. Training is included:
+        {TRAINING.included.charAt(0).toLowerCase() + TRAINING.included.slice(1)}. Extra days are
+        ${TRAINING.extraDayPrice.toLocaleString('en-US')} per day.
       </p>
 
       <h2>Warranty</h2>
       <p>
-        Our machines carry a <strong>{WARRANTY.toLowerCase()}</strong>. The specific terms, what's covered,
-        and what isn't are set out in the warranty document supplied with your machine. Normal wear
-        items, consumables, damage from misuse or improper installation, and unauthorised
-        modifications are not covered.
+        Our machines carry a <strong>{WARRANTY.toLowerCase()}</strong> from delivery. It covers repair or
+        replacement parts at no charge, plus remote technical support. You install replacement parts with
+        our remote support; on-site service is billed at standard rates plus travel.
+      </p>
+      <p>
+        It does not cover normal wear items ({WARRANTY_WEAR_ITEMS.join(', ')}). <strong>Vacuum pumps are
+        excluded.</strong> If a pump fails, we supply a replacement at our cost from our supplier. Our full
+        Terms and Conditions of Sale list every exclusion.
       </p>
 
       <h2>Financing</h2>
@@ -114,12 +151,13 @@ const updated = 'November 6, 2026';
       </p>
 
       <h2>Governing law</h2>
-      <p>These terms are governed by the laws of the State of Idaho, USA.</p>
+      <p>These terms and any sale are governed by the laws of the State of Idaho, USA. Venue is in Bonneville County, Idaho.</p>
 
       <h2>Contact</h2>
       <p>
-        Elevate CNC<br />
-        Shelley, Idaho, USA<br />
+        {A.name}<br />
+        {A.street}<br />
+        {A.city}, {A.state} {A.zip}<br />
         <a href="tel:+12085571587">(208) 557-1587</a><br />
         <a href="mailto:info@elevatecnc.com">info@elevatecnc.com</a>
       </p>

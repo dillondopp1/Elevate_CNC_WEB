@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { PRODUCTS, fmtPrice, minPrice, LEAD_TIME, WARRANTY } from '../lib/products.js';
+import { PRODUCTS, fmtPrice, minPrice, LEAD_TIME, WARRANTY, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, SALE_TERMS, WARRANTY_WEAR_ITEMS } from '../lib/products.js';
 
 // Pull what the published spec actually says, per machine. Nothing here is typed in by hand.
 const allItems = (p: any): string[] => p.specs.flatMap((s: any) => s.items);
@@ -19,7 +19,7 @@ const siteRows = PRODUCTS.map((p) => ({
 
 <Layout
   title="What to Expect"
-  description="What happens after you order an Elevate CNC machine: site checks, ordering, lead time, delivery, install and training, warranty. Anything not fixed yet is confirmed on your quote."
+  description="What happens after you order an Elevate CNC machine: site preparation, payment, lead time, delivery, training and warranty, including what the warranty does not cover."
   currentPage="/what-to-expect"
 >
   <div class="page-hero">
@@ -35,7 +35,7 @@ const siteRows = PRODUCTS.map((p) => ({
 
       <div class="wte-honest" role="note">
         <p>
-          Where we have a firm number, it is below and comes straight from our published specifications.
+          This page follows our Terms and Conditions of Sale, which accompany every quote and govern the sale.
           Where a detail depends on your shop or your order, we say so and put it in writing
           on <strong>your quote</strong> before you commit. We would rather say that than guess.
         </p>
@@ -50,7 +50,8 @@ const siteRows = PRODUCTS.map((p) => ({
             <h2>Before you order: check your shop</h2>
             <p>
               Four things decide whether a machine fits your building. The table shows what each
-              machine's specification states. Anything it does not state is confirmed on your quote.
+              machine's specification states. Site preparation is the buyer's responsibility, and the
+              list under the table is what it includes.
             </p>
 
             <div class="wte-checks">
@@ -66,8 +67,9 @@ const siteRows = PRODUCTS.map((p) => ({
                 <h3>Electrical supply</h3>
                 <p>
                   Machines are built with the working voltage customized to your shop, so know your voltage
-                  and whether you have single or three phase before you order. Required amperage and circuit
-                  sizing are confirmed on your quote. Electrical hookup is not included in the machine price unless your quote says so.
+                  and whether you have single or three phase before you order. Your electrical service must
+                  match the voltage and phase you specify in writing, and it must be installed by a licensed
+                  electrician. We provide the machine's power requirements before shipment.
                 </p>
               </div>
               <div class="wte-check">
@@ -80,8 +82,8 @@ const siteRows = PRODUCTS.map((p) => ({
               <div class="wte-check">
                 <h3>Compressed air</h3>
                 <p>
-                  Machines with pneumatic parts (see the table) need an air supply. Pressure and flow
-                  requirements are not published and are confirmed on your quote.
+                  Machines with pneumatic parts (see the table) need an air supply. We provide the
+                  machine's air requirements before shipment.
                 </p>
               </div>
             </div>
@@ -113,14 +115,24 @@ const siteRows = PRODUCTS.map((p) => ({
                       </td>
                       <td>
                         {r.air.length > 0
-                          ? <><ul>{r.air.map((a: string) => <li>{a}</li>)}</ul><p class="wte-fine">Air requirement confirmed on your quote.</p></>
-                          : <span>No pneumatic parts listed. Confirmed on your quote.</span>}
+                          ? <><ul>{r.air.map((a: string) => <li>{a}</li>)}</ul><p class="wte-fine">Air requirements provided before shipment.</p></>
+                          : <span>No pneumatic parts listed. Compressed air is still listed as buyer site preparation; we provide air requirements before shipment.</span>}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+
+            <h3 class="wte-subhead">Site preparation is your responsibility</h3>
+            <ul class="wte-list">
+              <li>Electrical service matching the voltage and phase you specify in writing, installed by a licensed electrician</li>
+              <li>Compressed air</li>
+              <li>A level floor able to support the machine</li>
+              <li>Access for delivery</li>
+              <li>A forklift or other means to unload. We recommend fork extensions of at least {SALE_TERMS.forkExtensionFt} ft.</li>
+            </ul>
+            <p class="wte-fine">We provide the machine's power and air requirements before shipment.</p>
           </div>
         </li>
 
@@ -131,12 +143,12 @@ const siteRows = PRODUCTS.map((p) => ({
             <h2>Ordering</h2>
             <p>
               Build your configuration on the <a href="/quote">quote page</a>. Dillon reviews every request
-              personally and sends you a written quote. The price becomes firm when it is on that written quote.
+              personally and sends you a written quote. Prices on a written quote are valid for {PRICE_VALID_DAYS} days.
             </p>
             <ul class="wte-list">
-              <li><strong>Deposit:</strong> your lead time starts from the deposit. The deposit amount and payment terms are confirmed on your quote.</li>
-              <li><strong>Written quote:</strong> lists what is and is not included, so there are no surprises on freight, hookup or tax.</li>
-              <li><strong>Build slot:</strong> once the deposit is in, your machine is scheduled for build. Your slot date is confirmed on your quote.</li>
+              <li><strong>Payment:</strong> {PAYMENT_TERMS.toLowerCase()}. There is no deposit. It may be paid by you or by your leasing or finance company.</li>
+              <li><strong>Written quote:</strong> lists what is and is not included. Freight is its own line, and sales/use tax is the purchaser's responsibility.</li>
+              <li><strong>Lead time starts at payment:</strong> see the next step.</li>
             </ul>
           </div>
         </li>
@@ -148,9 +160,13 @@ const siteRows = PRODUCTS.map((p) => ({
             <h2>Lead time</h2>
             <p class="wte-big">{LEAD_TIME}.</p>
             <p>
-              That is a typical estimate based on normal conditions, not a guarantee. Supplier delays,
+              Lead time runs from payment. That is an estimate, not a guarantee. Supplier delays,
               freight and customs can move it, and custom configurations can take longer.
               If your build slips, we tell you.
+            </p>
+            <p>
+              If your machine has not shipped within <strong>{SALE_TERMS.cancelAfterDays} days of payment</strong>, you may
+              cancel in writing for a full refund.
             </p>
           </div>
         </li>
@@ -161,13 +177,19 @@ const siteRows = PRODUCTS.map((p) => ({
           <div class="wte-body">
             <h2>Delivery</h2>
             <p>
-              We are in Shelley, Idaho and can arrange delivery anywhere in the USA. Freight is not part of the
-              machine price unless your quote says so, so the freight cost appears on your written quote.
+              We are in Shelley, Idaho and can arrange delivery anywhere in the USA. Freight is a separate line on
+              your quote, priced by distance from Idaho:
             </p>
             <ul class="wte-list">
-              <li><strong>What arrives:</strong> your machine as configured on your quote. The packing list and number of crates are confirmed in writing before shipping.</li>
-              <li><strong>What you need ready:</strong> the equipment and people needed to unload and move the machine into place depend on the machine and your site. We confirm this in writing before shipping so you can arrange it ahead of time.</li>
-              <li><strong>Delivery date:</strong> confirmed in writing before shipping.</li>
+              {FREIGHT_ZONES.map((z) => <li><strong>{z.label}:</strong> {fmtPrice(z.price)}</li>)}
+              <li><strong>Idaho, or outside the lower 48:</strong> quoted separately.</li>
+            </ul>
+            <ul class="wte-list wte-list-gap">
+              <li><strong>Risk of loss:</strong> passes to you on delivery to the ship-to address.</li>
+              <li><strong>At delivery:</strong> inspect the shipment and note any visible damage on the delivery receipt.</li>
+              <li><strong>Freight damage:</strong> report it within {SALE_TERMS.freightDamageReportDays} days. We file the carrier claim.</li>
+              <li><strong>Unloading:</strong> you need a forklift or other means to unload. We recommend fork extensions of at least {SALE_TERMS.forkExtensionFt} ft.</li>
+              <li><strong>Delivery date and packing list:</strong> confirmed in writing before shipping.</li>
             </ul>
           </div>
         </li>
@@ -176,14 +198,15 @@ const siteRows = PRODUCTS.map((p) => ({
         <li class="wte-step" id="install-training">
           <div class="wte-num">5</div>
           <div class="wte-body">
-            <h2>Install and training</h2>
+            <h2>Training and acceptance</h2>
             <p>
-              Every machine comes with setup assistance and operator training. We walk you through the
-              control software, basic operation and your first cuts. We can also help with setup remotely.
+              {TRAINING.included}. It is included in the machine price.
             </p>
             <ul class="wte-list">
-              <li><strong>How it is arranged:</strong> arranged per customer. Whether it is on site, remote or a mix, and how long it takes, is confirmed on your quote.</li>
-              <li><strong>What you are responsible for:</strong> safe installation, a correct electrical supply, dust management and guarding. Rigging and electrical hookup are not included in the machine price unless your quote says so. See our <a href="/terms">Terms</a>.</li>
+              <li><strong>Scheduling:</strong> {TRAINING.scheduling.toLowerCase()}.</li>
+              <li><strong>Extra training days:</strong> {fmtPrice(TRAINING.extraDayPrice)} per day.</li>
+              <li><strong>Acceptance:</strong> the machine is accepted on completion of training, or {SALE_TERMS.acceptanceDays} days after delivery, unless you report a defect in writing.</li>
+              <li><strong>What you are responsible for:</strong> site preparation as listed in step 1, plus safe operation, dust management and guarding. See our <a href="/terms">Terms</a>.</li>
             </ul>
           </div>
         </li>
@@ -195,9 +218,16 @@ const siteRows = PRODUCTS.map((p) => ({
             <h2>Warranty and support</h2>
             <p class="wte-big">{WARRANTY}.</p>
             <p>
-              What is covered and what is not is set out in the warranty document supplied with your machine.
-              Normal wear items, consumables, misuse and unauthorised modifications are not covered.
+              The {WARRANTY.toLowerCase()} runs from delivery. It covers repair or replacement parts at no charge,
+              plus remote technical support. You install replacement parts with our remote support.
+              On-site service is billed at our standard rates plus travel.
             </p>
+            <h3 class="wte-subhead">What the warranty does not cover</h3>
+            <ul class="wte-list">
+              <li><strong>Normal wear items:</strong> {WARRANTY_WEAR_ITEMS.join(', ')}.</li>
+              <li><strong>Vacuum pumps are excluded.</strong> If a pump fails, we supply a replacement at our cost from our supplier.</li>
+              <li>Our Terms and Conditions of Sale, which accompany every quote, list the full set of exclusions.</li>
+            </ul>
             <p>
               If you have a question about the CNC12 control after you are running, customers can use the
               <a href="/support">CNC12 support assistant</a>, or just call us on
@@ -240,6 +270,8 @@ const siteRows = PRODUCTS.map((p) => ({
   .wte-big { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; color: var(--dark); }
   .wte-list { margin: 0; padding-left: 20px; line-height: 1.6; }
   .wte-list li { margin-bottom: 8px; }
+  .wte-list-gap { margin-top: 12px; }
+  .wte-subhead { margin: 20px 0 8px; }
   .wte-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 16px 0 20px; }
   .wte-check { background: var(--light); border: 1px solid var(--border); padding: 16px; }
   .wte-check p { font-size: 0.9rem; margin: 0; }

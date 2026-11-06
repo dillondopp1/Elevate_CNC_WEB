@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { productBySlug, minPrice, fmtPrice } from '../lib/products.js';
+import { productBySlug, minPrice, fmtPrice, LEAD_TIME } from '../lib/products.js';
 
 const baseCamp = productBySlug('base-camp')!;
 const ridgeP = productBySlug('ridge')!;
@@ -49,7 +49,7 @@ const faqs = [
   },
   {
     q: 'How long does it take to receive a machine after ordering?',
-    a: `About 12 weeks from deposit for any machine in the lineup. Custom configurations can take longer — we'll give you a firm timeline with your quote and keep you updated throughout the build.`,
+    a: `${LEAD_TIME} for any machine in the lineup. Custom configurations can take longer — we'll give you a firm timeline with your quote and keep you updated throughout the build.`,
   },
   {
     q: 'Can I get a custom CNC machine built to my specifications?',

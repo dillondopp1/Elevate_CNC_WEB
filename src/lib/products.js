@@ -12,9 +12,43 @@
  * Specs use imperial units with metric in brackets.
  */
 
-export const LEAD_TIME = 'About 12 weeks from deposit';
+// Lead time runs from payment; payment in full is due at order (no deposit).
+export const LEAD_TIME = 'About 12 weeks from payment';
 export const WARRANTY = '12-month warranty';
 export const FINANCING = 'Financing available through our lending partners';
+
+// Freight is quoted by distance from Idaho. Owner-set, 2026-11-06.
+// Idaho and outside-the-lower-48 destinations have NO owner-given figure: they are
+// "quoted separately" and must never fall back to a zone price.
+export const FREIGHT_ZONES = [
+  { id: 'adjacent', label: 'Bordering Idaho (WA, OR, NV, UT, WY, MT)', price: 1500 },
+  { id: 'middle',   label: 'Middle of the country',                    price: 2000 },
+  { id: 'east',     label: 'East coast',                               price: 2500 },
+];
+export const TRAINING = {
+  included: 'One day of on-site training with an Elevate CNC technician',
+  scheduling: 'Normally scheduled within 60 days of delivery',
+  extraDayPrice: 1000,
+};
+export const PRICE_VALID_DAYS = 30;
+export const PAYMENT_TERMS = 'Payment in full is due at order';
+// Day counts from the owner's Terms and Conditions of Sale.
+export const SALE_TERMS = {
+  cancelAfterDays: 180,       // not shipped within this many days of payment: buyer may cancel in writing, full refund
+  freightDamageReportDays: 5, // freight damage must be reported within this many days; owner files the carrier claim
+  acceptanceDays: 10,         // acceptance = end of training, or this many days after delivery, absent a written defect report
+  forkExtensionFt: 6,         // recommended minimum fork extension length
+};
+// Normal wear items and exclusions from the owner's warranty terms.
+export const WARRANTY_WEAR_ITEMS = ['cutting tools', 'collets', 'belts', 'filters', 'bellows', 'gaskets', 'spoilboards'];
+// Per the owner's invoice and Terms and Conditions of Sale.
+export const COMPANY_ADDRESS = {
+  name: 'Elevate CNC LLC',
+  street: '154 E Center St',
+  city: 'Shelley',
+  state: 'ID',
+  zip: '83274',
+};
 
 export const AI_ASSISTANT =
   'Every Elevate CNC machine is sold with AI assistant capability. It helps you customize and write programs and diagnoses the machine in real time.';

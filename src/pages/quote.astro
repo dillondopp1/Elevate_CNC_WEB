@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { PRODUCTS, fmtPrice, LEAD_TIME, WARRANTY, FINANCING } from '../lib/products.js';
+import { PRODUCTS, fmtPrice, LEAD_TIME, WARRANTY, FINANCING, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, COMPANY_ADDRESS } from '../lib/products.js';
 
 // Default machine = the one flagged `recommended` in products.js.
 const defaultProduct = PRODUCTS.find((p) => p.recommended) || PRODUCTS[0];
@@ -24,18 +24,30 @@ const catalog = PRODUCTS.map((p) => ({
   sizes: p.sizes.map((s) => ({ size: s.size, sku: s.sku, price: s.price, area: s.area })),
   addOns: p.addOns.map((a, i) => ({ id: addOnId(a, i), name: a.name, price: a.price, note: a.note })),
 }));
+
+// Destination choices: the three owner-priced zones, plus two with no owner-given
+// figure. Those two carry price: null and are "Quoted separately" (never a zone fallback).
+const destinations = [
+  ...FREIGHT_ZONES.map((z) => ({ id: z.id, label: z.label, price: z.price as number | null, idaho: false })),
+  { id: 'idaho', label: 'Idaho', price: null, idaho: true },
+  { id: 'unsure', label: 'Outside the lower 48 / not sure', price: null, idaho: false },
+];
+const defaultDest = 'unsure';
+const taxIdaho = 'Idaho sales tax applies — calculated on your written quote';
+const taxOther = "Not included — sales/use tax is the purchaser's responsibility";
+const addr = `${COMPANY_ADDRESS.name}, ${COMPANY_ADDRESS.street}, ${COMPANY_ADDRESS.city}, ${COMPANY_ADDRESS.state} ${COMPANY_ADDRESS.zip}`;
 ---
 
 <Layout
   title="Build Your Quote"
-  description="Configure an Elevate CNC router, see the real total with every line item, and request a quote. Fixed prices, no call-for-pricing."
+  description="Configure an Elevate CNC router and see published pricing with freight, training and tax shown as separate lines. Request a quote."
   currentPage="/quote"
 >
   <div class="page-hero no-print">
     <div class="page-hero-inner">
       <p class="page-hero-label">Quote</p>
       <h1 class="page-hero-title">Build Your Quote</h1>
-      <p class="page-hero-sub">Pick a machine, size and options. The total below is the real price.</p>
+      <p class="page-hero-sub">Pick a machine, size and options. Published machine pricing, with freight and tax shown separately.</p>
     </div>
   </div>
 
@@ -65,8 +77,23 @@ const catalog = PRODUCTS.map((p) => ({
             <div class="q-options" id="q-sizes"></div>
           </fieldset>
 
+          <fieldset class="q-step">
+            <legend><span class="q-num">3</span> Where is the machine going?</legend>
+            <div class="q-options" id="q-dests">
+              {destinations.map((d) => (
+                <label class="q-option">
+                  <input type="radio" name="dest" value={d.id} checked={d.id === defaultDest} />
+                  <span class="q-option-body">
+                    <span class="q-option-title">{d.label}</span>
+                    <span class="q-option-sub">{d.price !== null ? `Freight ${fmtPrice(d.price)}` : 'Freight quoted separately'}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <fieldset class="q-step" id="q-addons-step" hidden>
-            <legend><span class="q-num">3</span> Optional add-ons</legend>
+            <legend><span class="q-num">4</span> Optional add-ons</legend>
             <div class="q-options" id="q-addons"></div>
           </fieldset>
 
@@ -77,7 +104,8 @@ const catalog = PRODUCTS.map((p) => ({
         <aside class="quote-sheet" id="quote-sheet">
           <div class="print-only quote-print-head">
             <p class="qp-brand">Elevate CNC</p>
-            <p>Shelley, ID &middot; (208) 557-1587 &middot; info@elevatecnc.com</p>
+            <p>{addr}</p>
+            <p>(208) 557-1587 &middot; info@elevatecnc.com</p>
             <p>elevatecnc.netlify.app</p>
             <p class="qp-draft">Machine configuration quote. Final quote is reviewed and issued by Elevate CNC.</p>
           </div>
@@ -90,14 +118,17 @@ const catalog = PRODUCTS.map((p) => ({
             <thead><tr><th>Item</th><th>SKU</th><th class="num">Price</th></tr></thead>
             <tbody id="q-lines"><tr><td>{defaultProduct.name}, {defaultProduct.sizes[0].size}</td><td>{defaultProduct.sizes[0].sku}</td><td class="num">{fmtPrice(defaultProduct.sizes[0].price)}</td></tr></tbody>
             <tfoot>
-              <tr class="q-total"><th colspan="2">Total</th><td class="num" id="q-total">{fmtPrice(defaultProduct.sizes[0].price)}</td></tr>
+              <tr class="q-total"><th colspan="2" id="q-total-label">Total (freight not included)</th><td class="num" id="q-total">{fmtPrice(defaultProduct.sizes[0].price)}</td></tr>
             </tfoot>
           </table>
+          <p class="q-fine q-total-note" id="q-total-note">Freight is quoted separately and is not in this total. Sales/use tax is not included.</p>
 
           <dl class="q-terms">
             <div><dt>Lead time</dt><dd>{LEAD_TIME}</dd></div>
             <div><dt>Warranty</dt><dd>{WARRANTY}</dd></div>
             <div><dt>Financing</dt><dd>{FINANCING}</dd></div>
+            <div><dt>Payment</dt><dd>{PAYMENT_TERMS}</dd></div>
+            <div><dt>Prices valid</dt><dd>{PRICE_VALID_DAYS} days</dd></div>
           </dl>
 
           <div class="q-included">
@@ -115,13 +146,14 @@ const catalog = PRODUCTS.map((p) => ({
             ))}
             <h3>Not itemized on this quote</h3>
             <p class="q-fine">
-              Only what is listed above is included in the total. Anything not listed
-              (for example freight, taxes, installation or shop utilities) is not part of this price;
-              Dillon will confirm those items in writing when he sends your quote.
+              Only what is listed above is included in the total. Sales/use tax is not included, and
+              neither is your site preparation (electrical work by a licensed electrician, compressed air,
+              a forklift to unload). See <a href="/what-to-expect">What to Expect</a>. Dillon confirms
+              everything in writing when he sends your quote.
             </p>
           </div>
 
-          <p class="q-fine q-notlocked">Prices are not locked until a written quote is issued.</p>
+          <p class="q-fine q-notlocked">Prices are valid for {PRICE_VALID_DAYS} days. {PAYMENT_TERMS}. The written quote Elevate CNC issues governs the sale.</p>
 
           <div class="no-print q-actions">
             <button type="button" class="btn btn-outline q-print-btn" id="q-print">Print / save as PDF</button>
@@ -155,6 +187,14 @@ const catalog = PRODUCTS.map((p) => ({
           <input type="hidden" name="base_price" id="f-base" value="" />
           <input type="hidden" name="addons_total" id="f-addons-total" value="" />
           <input type="hidden" name="total" id="f-total" value="" />
+          <input type="hidden" name="destination" id="f-dest" value="" />
+          <input type="hidden" name="freight_zone" id="f-freight-zone" value="" />
+          <input type="hidden" name="freight" id="f-freight" value="" />
+          <input type="hidden" name="training" id="f-training" value="" />
+          <input type="hidden" name="sales_tax" id="f-tax" value="" />
+          <input type="hidden" name="total_note" id="f-total-note" value="" />
+          <input type="hidden" name="payment_terms" value={PAYMENT_TERMS} />
+          <input type="hidden" name="price_valid_days" value={String(PRICE_VALID_DAYS)} />
           <input type="hidden" name="lead_time" value={LEAD_TIME} />
           <input type="hidden" name="warranty" value={WARRANTY} />
           <input type="hidden" name="config_summary" id="f-summary" value="" />
@@ -207,15 +247,18 @@ const catalog = PRODUCTS.map((p) => ({
     </div>
   </section>
 
-  <script type="application/json" id="quote-data" set:html={JSON.stringify({ catalog, defaultMachine })}></script>
+  <script type="application/json" id="quote-data" set:html={JSON.stringify({ catalog, defaultMachine, destinations, defaultDest, training: TRAINING, taxIdaho, taxOther })}></script>
 
   <script>
     type Size = { size: string; sku: string; price: number; area: string };
     type AddOn = { id: string; name: string; price: number; note: string };
     type Machine = { slug: string; name: string; sizes: Size[]; addOns: AddOn[] };
+    type Dest = { id: string; label: string; price: number | null; idaho: boolean };
 
     const data = JSON.parse(document.getElementById('quote-data')!.textContent || '{}');
     const catalog: Machine[] = data.catalog;
+    const destinations: Dest[] = data.destinations;
+    const training = data.training;
     const money = (n: number) => '$' + Number(n).toLocaleString('en-US');
     const $ = (id: string) => document.getElementById(id)!;
 
@@ -229,6 +272,11 @@ const catalog = PRODUCTS.map((p) => ({
     let addOnIds = new Set<string>(
       (params.get('addons') || '').split(',').filter((id) => machine.addOns.some((a) => a.id === id))
     );
+
+    let dest: Dest =
+      destinations.find((d) => d.id === params.get('dest')) ||
+      destinations.find((d) => d.id === data.defaultDest) ||
+      destinations[destinations.length - 1];
 
     const machineRadios = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="machine"]'));
 
@@ -259,21 +307,36 @@ const catalog = PRODUCTS.map((p) => ({
     function update() {
       const chosen = machine.addOns.filter((a) => addOnIds.has(a.id));
       const addTotal = chosen.reduce((t, a) => t + a.price, 0);
-      const total = size.price + addTotal;
+      const subtotal = size.price + addTotal;
+      // Freight counts toward the total ONLY when it is a known number.
+      const freightKnown = dest.price !== null;
+      const freight = freightKnown ? (dest.price as number) : 0;
+      const total = subtotal + freight;
+      const taxText = dest.idaho ? data.taxIdaho : data.taxOther;
+      const totalLabel = freightKnown ? 'Total (before tax)' : 'Total (freight not included)';
+      const totalNote = freightKnown
+        ? 'Sales/use tax is not included.'
+        : 'Freight is quoted separately and is not in this total. ' +
+          (dest.idaho ? 'Idaho sales tax is calculated on your written quote.' : 'Sales/use tax is not included.');
 
       $('q-machine-name').textContent = machine.name;
       $('q-machine-meta').textContent = `${size.size} · ${size.area} working area`;
       $('q-lines').innerHTML =
         `<tr><td>${machine.name}, ${size.size}</td><td>${size.sku}</td><td class="num">${money(size.price)}</td></tr>` +
-        chosen.map((a) => `<tr><td>${a.name}</td><td>Add-on</td><td class="num">+${money(a.price)}</td></tr>`).join('');
+        chosen.map((a) => `<tr><td>${a.name}</td><td>Option</td><td class="num">+${money(a.price)}</td></tr>`).join('') +
+        `<tr><td>Freight &amp; delivery: ${dest.label}</td><td>Freight</td><td class="num">${freightKnown ? money(freight) : 'Quoted separately'}</td></tr>` +
+        `<tr><td>Training: ${training.included}. Extra days ${money(training.extraDayPrice)} per day. ${training.scheduling}.</td><td>Training</td><td class="num">Included</td></tr>` +
+        `<tr><td>Sales tax: ${taxText}</td><td>Tax</td><td class="num">Not computed</td></tr>`;
+      $('q-total-label').textContent = totalLabel;
       $('q-total').textContent = money(total);
+      $('q-total-note').textContent = totalNote;
 
       document.querySelectorAll<HTMLElement>('[data-inc]').forEach((el) => {
         el.hidden = el.dataset.inc !== machine.slug;
       });
 
       // URL carries the whole configuration
-      const q = new URLSearchParams({ machine: machine.slug, size: size.sku });
+      const q = new URLSearchParams({ machine: machine.slug, size: size.sku, dest: dest.id });
       if (chosen.length) q.set('addons', chosen.map((a) => a.id).join(','));
       history.replaceState(null, '', `?${q.toString()}`);
       const url = `${location.origin}${location.pathname}?${q.toString()}`;
@@ -289,11 +352,18 @@ const catalog = PRODUCTS.map((p) => ({
       setVal('f-base', money(size.price));
       setVal('f-addons-total', money(addTotal));
       setVal('f-total', money(total));
+      setVal('f-dest', dest.label);
+      setVal('f-freight-zone', dest.id);
+      setVal('f-freight', freightKnown ? money(freight) : 'Quoted separately');
+      setVal('f-training', `${training.included} (included). Extra days ${money(training.extraDayPrice)} per day.`);
+      setVal('f-tax', taxText);
+      setVal('f-total-note', `${totalLabel}. ${totalNote}`);
       setVal(
         'f-summary',
         `${machine.name}, ${size.size} (${size.sku}) ${money(size.price)}` +
           (addonText ? ` + ${addonText}` : '') +
-          ` = ${money(total)}`
+          ` + freight: ${freightKnown ? money(freight) : 'quoted separately'}` +
+          ` = ${money(total)} (${totalLabel.toLowerCase()}) to ${dest.label}`
       );
 
       $('q-print-url').textContent = url;
@@ -308,6 +378,15 @@ const catalog = PRODUCTS.map((p) => ({
         size = machine.sizes[0];
         addOnIds = new Set();
         renderOptions();
+        update();
+      });
+    });
+
+    const destRadios = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="dest"]'));
+    destRadios.forEach((r) => {
+      r.checked = r.value === dest.id;
+      r.addEventListener('change', () => {
+        dest = destinations.find((d) => d.id === r.value) || dest;
         update();
       });
     });
@@ -392,6 +471,7 @@ const catalog = PRODUCTS.map((p) => ({
   .q-included h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 10px 0 4px; }
   .q-included ul { margin: 0; padding-left: 18px; font-size: 0.88rem; line-height: 1.5; }
   .q-inc-block[hidden] { display: none; }
+  .q-total-note { margin: 8px 0 0; }
   .q-fine { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
   .q-actions { margin-top: 20px; }
   .q-print-btn { color: var(--dark); border-color: var(--border); }

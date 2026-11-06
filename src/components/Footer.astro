@@ -1,4 +1,5 @@
 ---
+import { COMPANY_ADDRESS as A } from '../lib/products.js';
 const year = new Date().getFullYear();
 ---
 
@@ -59,7 +60,9 @@ const year = new Date().getFullYear();
     <div class="footer-contact">
       <p class="footer-heading">Contact</p>
       <p>
-        📍 Shelley, ID<br />
+        📍 {A.name}<br />
+        {A.street}<br />
+        {A.city}, {A.state} {A.zip}<br />
         <a href="tel:+12085571587">📞 (208) 557-1587</a><br />
         <a href="mailto:info@elevatecnc.com">✉ info@elevatecnc.com</a>
       </p>
