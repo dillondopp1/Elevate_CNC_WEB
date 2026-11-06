@@ -59,6 +59,8 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
           <a href={`/quote?machine=${p.slug}`} class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px;">Build your quote</a>
           <a href="/financing" class="btn btn-outline" style="width:100%; justify-content:center; margin-top:10px; color:var(--dark); border-color:var(--border);">See Financing Options</a>
           <p class="model-price-sub" style="margin-top:12px;">{FINANCING}.</p>
+          <p class="model-price-sub"><a href={`/roi?machine=${p.slug}`} style="color:var(--accent); font-weight:600;">Work out your payback</a> using your own numbers.</p>
+          <p class="model-price-sub"><a href="/what-to-expect" style="color:var(--accent); font-weight:600;">What to expect</a> after you order.</p>
         </div>
       </div>
     </div>

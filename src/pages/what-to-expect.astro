@@ -1,0 +1,264 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PRODUCTS, fmtPrice, LEAD_TIME, WARRANTY } from '../lib/products.js';
+
+// Pull what the published spec actually says, per machine. Nothing here is typed in by hand.
+const allItems = (p: any): string[] => p.specs.flatMap((s: any) => s.items);
+const pick = (p: any, re: RegExp): string[] => allItems(p).filter((i) => re.test(i));
+
+const siteRows = PRODUCTS.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  areas: p.sizes.map((s: any) => `${s.size}: ${s.area}`),
+  electrical: pick(p, /vfd|vacuum pump|dust collector|servo|spindle drive|stepper/i),
+  voltage: pick(p, /voltage/i),
+  dust: pick(p, /dust collector|bed-clearing/i),
+  air: pick(p, /pneumatic/i),
+}));
+---
+
+<Layout
+  title="What to Expect"
+  description="What happens after you order an Elevate CNC machine: site checks, ordering, lead time, delivery, install and training, warranty. Anything not fixed yet is confirmed on your quote."
+  currentPage="/what-to-expect"
+>
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <p class="page-hero-label">Buying guide</p>
+      <h1 class="page-hero-title">What to Expect</h1>
+      <p class="page-hero-sub">What happens between "I want one" and "it is cutting", in the order you will meet it.</p>
+    </div>
+  </div>
+
+  <section class="wte-section">
+    <div class="container">
+
+      <div class="wte-honest" role="note">
+        <p>
+          Where we have a firm number, it is below and comes straight from our published specifications.
+          Where a detail depends on your shop or your order, we say so and put it in writing
+          on <strong>your quote</strong> before you commit. We would rather say that than guess.
+        </p>
+      </div>
+
+      <ol class="wte-steps">
+
+        <!-- 1 -->
+        <li class="wte-step" id="before-you-order">
+          <div class="wte-num">1</div>
+          <div class="wte-body">
+            <h2>Before you order: check your shop</h2>
+            <p>
+              Four things decide whether a machine fits your building. The table shows what each
+              machine's specification states. Anything it does not state is confirmed on your quote.
+            </p>
+
+            <div class="wte-checks">
+              <div class="wte-check">
+                <h3>Floor space</h3>
+                <p>
+                  The specification lists the working area of each table, not the full footprint or the
+                  clearance you need around it. Overall footprint and clearance are confirmed on your quote.
+                  Measure the room, the door and the route in.
+                </p>
+              </div>
+              <div class="wte-check">
+                <h3>Electrical supply</h3>
+                <p>
+                  Machines are built with the working voltage customized to your shop, so know your voltage
+                  and whether you have single or three phase before you order. Required amperage and circuit
+                  sizing are confirmed on your quote. Electrical hookup is not included in the machine price unless your quote says so.
+                </p>
+              </div>
+              <div class="wte-check">
+                <h3>Dust collection</h3>
+                <p>
+                  Only some machines include a dust collector (see the table). Ducting is not included
+                  in the machine price unless your quote says so.
+                </p>
+              </div>
+              <div class="wte-check">
+                <h3>Compressed air</h3>
+                <p>
+                  Machines with pneumatic parts (see the table) need an air supply. Pressure and flow
+                  requirements are not published and are confirmed on your quote.
+                </p>
+              </div>
+            </div>
+
+            <div class="wte-table-wrap">
+              <table class="wte-table">
+                <thead>
+                  <tr>
+                    <th>Machine</th>
+                    <th>Working areas</th>
+                    <th>Power-related equipment in the spec</th>
+                    <th>Dust</th>
+                    <th>Air</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {siteRows.map((r) => (
+                    <tr>
+                      <th scope="row"><a href={`/machines/${r.slug}`}>{r.name}</a></th>
+                      <td><ul>{r.areas.map((a: string) => <li>{a}</li>)}</ul></td>
+                      <td>
+                        <ul>{r.electrical.map((a: string) => <li>{a}</li>)}</ul>
+                        {r.voltage.length > 0 && <p class="wte-fine">{r.voltage[0]}</p>}
+                      </td>
+                      <td>
+                        {r.dust.length > 0
+                          ? <ul>{r.dust.map((a: string) => <li>{a}</li>)}</ul>
+                          : <span>No dust collector listed. Confirmed on your quote.</span>}
+                      </td>
+                      <td>
+                        {r.air.length > 0
+                          ? <><ul>{r.air.map((a: string) => <li>{a}</li>)}</ul><p class="wte-fine">Air requirement confirmed on your quote.</p></>
+                          : <span>No pneumatic parts listed. Confirmed on your quote.</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </li>
+
+        <!-- 2 -->
+        <li class="wte-step" id="ordering">
+          <div class="wte-num">2</div>
+          <div class="wte-body">
+            <h2>Ordering</h2>
+            <p>
+              Build your configuration on the <a href="/quote">quote page</a>. Dillon reviews every request
+              personally and sends you a written quote. The price becomes firm when it is on that written quote.
+            </p>
+            <ul class="wte-list">
+              <li><strong>Deposit:</strong> your lead time starts from the deposit. The deposit amount and payment terms are confirmed on your quote.</li>
+              <li><strong>Written quote:</strong> lists what is and is not included, so there are no surprises on freight, hookup or tax.</li>
+              <li><strong>Build slot:</strong> once the deposit is in, your machine is scheduled for build. Your slot date is confirmed on your quote.</li>
+            </ul>
+          </div>
+        </li>
+
+        <!-- 3 -->
+        <li class="wte-step" id="lead-time">
+          <div class="wte-num">3</div>
+          <div class="wte-body">
+            <h2>Lead time</h2>
+            <p class="wte-big">{LEAD_TIME}.</p>
+            <p>
+              That is a typical estimate based on normal conditions, not a guarantee. Supplier delays,
+              freight and customs can move it, and custom configurations can take longer.
+              If your build slips, we tell you.
+            </p>
+          </div>
+        </li>
+
+        <!-- 4 -->
+        <li class="wte-step" id="delivery">
+          <div class="wte-num">4</div>
+          <div class="wte-body">
+            <h2>Delivery</h2>
+            <p>
+              We are in Shelley, Idaho and can arrange delivery anywhere in the USA. Freight is not part of the
+              machine price unless your quote says so, so the freight cost appears on your written quote.
+            </p>
+            <ul class="wte-list">
+              <li><strong>What arrives:</strong> your machine as configured on your quote. The packing list and number of crates are confirmed in writing before shipping.</li>
+              <li><strong>What you need ready:</strong> the equipment and people needed to unload and move the machine into place depend on the machine and your site. We confirm this in writing before shipping so you can arrange it ahead of time.</li>
+              <li><strong>Delivery date:</strong> confirmed in writing before shipping.</li>
+            </ul>
+          </div>
+        </li>
+
+        <!-- 5 -->
+        <li class="wte-step" id="install-training">
+          <div class="wte-num">5</div>
+          <div class="wte-body">
+            <h2>Install and training</h2>
+            <p>
+              Every machine comes with setup assistance and operator training. We walk you through the
+              control software, basic operation and your first cuts. We can also help with setup remotely.
+            </p>
+            <ul class="wte-list">
+              <li><strong>How it is arranged:</strong> arranged per customer. Whether it is on site, remote or a mix, and how long it takes, is confirmed on your quote.</li>
+              <li><strong>What you are responsible for:</strong> safe installation, a correct electrical supply, dust management and guarding. Rigging and electrical hookup are not included in the machine price unless your quote says so. See our <a href="/terms">Terms</a>.</li>
+            </ul>
+          </div>
+        </li>
+
+        <!-- 6 -->
+        <li class="wte-step" id="warranty-support">
+          <div class="wte-num">6</div>
+          <div class="wte-body">
+            <h2>Warranty and support</h2>
+            <p class="wte-big">{WARRANTY}.</p>
+            <p>
+              What is covered and what is not is set out in the warranty document supplied with your machine.
+              Normal wear items, consumables, misuse and unauthorised modifications are not covered.
+            </p>
+            <p>
+              If you have a question about the CNC12 control after you are running, customers can use the
+              <a href="/support">CNC12 support assistant</a>, or just call us on
+              <a href="tel:+12085571587">(208) 557-1587</a>.
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="wte-next">
+        <p class="section-label">Next step</p>
+        <h2 class="section-title">Ready to see your number?</h2>
+        <div class="title-rule"></div>
+        <p class="wte-lede">
+          Prices run from {fmtPrice(Math.min(...PRODUCTS.map((p) => p.sizes[0].price)))} up and are published on each machine page.
+          Want to check the arithmetic against your own shop first? Try the <a href="/roi">payback calculator</a>,
+          which uses only your own numbers. Paying over time? See <a href="/financing">financing</a>.
+        </p>
+        <div class="wte-actions">
+          <a class="btn btn-primary" href="/quote">Build your quote</a>
+          <a class="btn btn-outline wte-phone-btn" href="tel:+12085571587">Call (208) 557-1587</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  .wte-section { padding: var(--section-pad); background: var(--light); }
+  .wte-honest { border-left: 4px solid var(--accent); background: var(--accent-light); padding: 16px 24px; margin: 0 0 32px; }
+  .wte-honest p { margin: 0; line-height: 1.6; color: var(--text); }
+  .wte-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+  .wte-step { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 20px; background: var(--white); border: 1px solid var(--border); padding: 28px; }
+  .wte-num { background: var(--accent); color: var(--white); width: 40px; height: 40px; line-height: 40px; text-align: center; font-family: var(--font-head); font-weight: 800; font-size: 1.2rem; }
+  .wte-body { min-width: 0; }
+  .wte-body h2 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.04em; font-size: 1.4rem; color: var(--dark); margin: 0 0 10px; }
+  .wte-body h3 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.95rem; color: var(--dark); margin: 0 0 6px; }
+  .wte-body p { line-height: 1.6; margin: 0 0 12px; color: var(--text); }
+  .wte-body a, .wte-lede a { color: var(--accent); font-weight: 600; }
+  .wte-big { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; color: var(--dark); }
+  .wte-list { margin: 0; padding-left: 20px; line-height: 1.6; }
+  .wte-list li { margin-bottom: 8px; }
+  .wte-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 16px 0 20px; }
+  .wte-check { background: var(--light); border: 1px solid var(--border); padding: 16px; }
+  .wte-check p { font-size: 0.9rem; margin: 0; }
+  .wte-fine { font-size: 0.8rem; color: var(--text-muted); margin: 6px 0 0; }
+  .wte-table-wrap { overflow-x: auto; border: 1px solid var(--border); }
+  .wte-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 640px; }
+  .wte-table th, .wte-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--border); line-height: 1.45; }
+  .wte-table thead th { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; color: var(--text-muted); background: var(--light); }
+  .wte-table tbody tr:last-child th, .wte-table tbody tr:last-child td { border-bottom: 0; }
+  .wte-table ul { margin: 0; padding-left: 16px; }
+  .wte-table td span { color: var(--text-muted); }
+
+  .wte-next { margin-top: 48px; background: var(--white); border: 1px solid var(--border); padding: 32px; }
+  .wte-lede { max-width: 70ch; margin: 0 0 20px; line-height: 1.6; }
+  .wte-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .wte-phone-btn { color: var(--dark); border-color: var(--border); }
+
+  @media (max-width: 640px) {
+    .wte-step { grid-template-columns: 1fr; padding: 20px; gap: 12px; }
+    .wte-next { padding: 20px; }
+  }
+</style>
