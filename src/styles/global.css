@@ -1064,49 +1064,6 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 800px) { .financing-grid { grid-template-columns: 1fr; gap: 40px; } }
 
 /* ==========================================
-   GALLERY PAGE
-   ========================================== */
-.gallery-section { padding: var(--section-pad); }
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 48px;
-}
-.gallery-item {
-  background: var(--dark-3);
-  aspect-ratio: 4/3;
-  overflow: hidden;
-  cursor: pointer;
-  position: relative;
-}
-.gallery-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s, opacity 0.3s;
-}
-.gallery-item:hover img { transform: scale(1.05); }
-.gallery-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 8px;
-  color: #555;
-  font-family: var(--font-head);
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-.gallery-placeholder-icon { font-size: 2rem; opacity: 0.4; }
-
-@media (max-width: 700px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 400px) { .gallery-grid { grid-template-columns: 1fr; } }
-
-/* ==========================================
    UTILITIES
    ========================================== */
 .text-center { text-align: center; }
