@@ -4,6 +4,7 @@ import { PRODUCTS, fmtPrice, minPrice, maxPrice, LEAD_TIME, FINANCING } from '..
 import TrustBand from '../../components/TrustBand.astro';
 import Testimonials from '../../components/Testimonials.astro';
 import InstallGallery from '../../components/InstallGallery.astro';
+import TrustFacts from '../../components/TrustFacts.astro';
 
 export function getStaticPaths() {
   return PRODUCTS.map(p => ({ params: { slug: p.slug }, props: { p } }));
@@ -111,6 +112,7 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
     </div>
   </section>
 
+  <TrustFacts />
   <InstallGallery />
   <Testimonials />
 

@@ -32,12 +32,29 @@
 //   whole stays hidden until at least one of machinesSold / yearsInBusiness is set.
 // ---------------------------------------------------------------------------
 
-export const TESTIMONIALS = [];
+export const TESTIMONIALS = [
+  {
+    quote:
+      'Great product and amazing customer service! Dillon is very helpful and always willing to answer my questions.',
+    name: 'Jake',
+  },
+  {
+    quote:
+      'I run an Etsy store selling custom decor, and purchasing a CNC router from Elevate CNC has been a game changer. The precision and support from Dillon have helped me take my business to the next level.',
+    name: 'Lily',
+  },
+  {
+    quote:
+      "Seamless process from sales to delivery, installation and support!!! Thank you so much, I'll buy from you again for sure!!!",
+    name: 'Nicolas',
+  },
+];
 
 export const INSTALLS = [];
 
 export const COMPANY_STATS = {
-  machinesSold: null,
+  // Confirmed real by Dillon 2026-11-06. '100+' is his own stated figure.
+  machinesSold: '100+',
   yearsInBusiness: null,
   basedIn: 'Shelley, Idaho',
 };

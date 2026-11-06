@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import { PRODUCTS, fmtPrice, minPrice, productBySlug } from '../lib/products.js';
 import Testimonials from '../components/Testimonials.astro';
 import InstallGallery from '../components/InstallGallery.astro';
-import TrustFacts from '../components/TrustFacts.astro';
 const ridge = productBySlug('ridge');
 
 const softwareLogos = [
@@ -290,45 +289,9 @@ const softwareLogos = [
     </div>
   </section>
 
-  <TrustFacts />
   <InstallGallery />
   <Testimonials />
 
-  <!-- ====== TESTIMONIALS ====== -->
-  <section class="testimonials">
-    <div class="container">
-      <p class="section-label">Customer Reviews</p>
-      <h2 class="section-title">Real Shops, Real Results</h2>
-      <div class="title-rule"></div>
-      <div class="testimonials-grid">
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">
-            "Great product and amazing customer service! Dillon is very helpful
-            and always willing to answer my questions."
-          </p>
-          <p class="testimonial-author">— Jake</p>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">
-            "I run an Etsy store selling custom decor, and purchasing a CNC router
-            from Elevate CNC has been a game changer. The precision and support from
-            Dillon have helped me take my business to the next level."
-          </p>
-          <p class="testimonial-author">— Lily</p>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">
-            "Seamless process from sales to delivery, installation and support!!!
-            Thank you so much, I'll buy from you again for sure!!!"
-          </p>
-          <p class="testimonial-author">— Nicolas</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- ====== WHY ELEVATE CNC ====== -->
   <section class="about-strip">

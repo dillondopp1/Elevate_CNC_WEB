@@ -8,9 +8,14 @@ import { LEAD_TIME, WARRANTY, FINANCING } from '../lib/products.js';
 const { machinesSold, yearsInBusiness, basedIn } = COMPANY_STATS;
 const show = hasCompanyStats();
 const has = (v) => v !== null && v !== undefined && v !== '';
+// A stat may be a number (1200 -> "1,200") or an already-formatted string
+// such as "100+". Never coerce with Number(): Number("100+") is NaN, which
+// rendered the label with no value at all.
+const fmtStat = (v) =>
+  typeof v === 'number' ? v.toLocaleString('en-US') : String(v);
 const stats = [
-  has(machinesSold) && { num: Number(machinesSold).toLocaleString('en-US'), label: 'Machines Sold' },
-  has(yearsInBusiness) && { num: String(yearsInBusiness), label: 'Years in Business' },
+  has(machinesSold) && { num: fmtStat(machinesSold), label: 'Machines Sold' },
+  has(yearsInBusiness) && { num: fmtStat(yearsInBusiness), label: 'Years in Business' },
 ].filter(Boolean);
 ---
 {show && (
