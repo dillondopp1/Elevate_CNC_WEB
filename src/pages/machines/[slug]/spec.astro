@@ -1,0 +1,165 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { PRODUCTS, fmtPrice, LEAD_TIME, WARRANTY, FINANCING } from '../../../lib/products.js';
+
+export function getStaticPaths() {
+  return PRODUCTS.map(p => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props;
+const sheetUrl = new URL(Astro.url.pathname, Astro.site).href.replace(/\/$/, '');
+const builtOn = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<Layout
+  title={`${p.name} Spec Sheet`}
+  description={`Printable specification sheet for the ${p.name}: sizes, SKUs, pricing and full specifications.`}
+  currentPage="/machines"
+>
+  <section class="spec-page">
+    <div class="container">
+
+      <div class="spec-toolbar no-print">
+        <a href={`/machines/${p.slug}`} class="spec-back">&larr; Back to {p.shortName}</a>
+        <div class="spec-toolbar-actions">
+          <a href={`/quote?machine=${p.slug}`} class="btn btn-outline spec-quote-btn">Build your quote</a>
+          <button type="button" class="btn btn-primary" id="spec-print">Print / save as PDF</button>
+        </div>
+      </div>
+
+      <article class="spec-sheet">
+        <header class="sheet-head">
+          <div>
+            <p class="sheet-brand">Elevate CNC</p>
+            <p class="sheet-contact">Shelley, Idaho &middot; (208) 557-1587 &middot; info@elevatecnc.com</p>
+          </div>
+          <p class="sheet-doc">Specification sheet<br /><span>Generated <span id="sheet-date">{builtOn}</span></span></p>
+        </header>
+
+        <h1 class="sheet-title">{p.name}</h1>
+        <p class="sheet-tagline">{p.tagline}</p>
+
+        <h2 class="sheet-h">Sizes &amp; pricing</h2>
+        <table class="sheet-table">
+          <thead>
+            <tr><th>Table size</th><th>SKU</th><th>Working area</th><th class="num">Price</th></tr>
+          </thead>
+          <tbody>
+            {p.sizes.map((v: any) => (
+              <tr><td>{v.size}</td><td>{v.sku}</td><td>{v.area}</td><td class="num">{fmtPrice(v.price)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        {p.addOns.length > 0 && (
+          <table class="sheet-table sheet-addons">
+            <thead><tr><th>Add-on</th><th>Note</th><th class="num">Adds</th></tr></thead>
+            <tbody>
+              {p.addOns.map((a: any) => (
+                <tr><td>{a.name}</td><td>{a.note}</td><td class="num">+{fmtPrice(a.price)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        <dl class="sheet-terms">
+          <div><dt>Lead time</dt><dd>{LEAD_TIME}</dd></div>
+          <div><dt>Warranty</dt><dd>{WARRANTY}</dd></div>
+          <div><dt>Financing</dt><dd>{FINANCING}</dd></div>
+        </dl>
+
+        <h2 class="sheet-h">Full specifications</h2>
+        <div class="sheet-specs">
+          {p.specs.map((section: any) => (
+            <div class="sheet-spec">
+              <h3>{section.heading}</h3>
+              <ul>
+                {section.items.map((item: string) => <li>{item}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <p class="sheet-asof">
+          Specifications and pricing are current as of <strong id="sheet-date-2">{builtOn}</strong> and are
+          confirmed on a written quote from Elevate CNC. Prices are not locked until a written quote is issued.
+        </p>
+
+        <footer class="sheet-foot">
+          <p><strong>Elevate CNC</strong> &middot; Shelley, Idaho &middot; (208) 557-1587 &middot; info@elevatecnc.com</p>
+          <p>Source: <span id="sheet-url">{sheetUrl}</span></p>
+          <p class="no-print">Configure this machine: <a href={`/quote?machine=${p.slug}`}>/quote?machine={p.slug}</a></p>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    const d = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('sheet-date')!.textContent = d;
+    document.getElementById('sheet-date-2')!.textContent = d;
+    document.getElementById('sheet-url')!.textContent = location.origin + location.pathname.replace(/\/$/, '');
+    document.getElementById('spec-print')!.addEventListener('click', () => window.print());
+  </script>
+</Layout>
+
+<style>
+  .spec-page { padding: 40px 24px 64px; background: var(--light); }
+  .spec-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 900px; margin: 0 auto 20px; }
+  .spec-toolbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .spec-back { font-family: var(--font-head); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.04em; color: var(--accent); text-decoration: none; }
+  .spec-back:hover { text-decoration: underline; }
+  .spec-quote-btn { color: var(--dark); border-color: var(--border); }
+  .spec-sheet { max-width: 900px; margin: 0 auto; background: var(--white); border: 1px solid var(--border); padding: 40px; color: var(--text); }
+  .sheet-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--dark); padding-bottom: 12px; }
+  .sheet-brand { font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: var(--dark); margin: 0; line-height: 1.1; }
+  .sheet-contact { font-size: 0.9rem; margin: 2px 0 0; }
+  .sheet-doc { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; font-size: 0.85rem; text-align: right; margin: 0; color: var(--text-muted); }
+  .sheet-doc span { text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-weight: 400; }
+  .sheet-title { font-family: var(--font-head); font-size: 2.4rem; font-weight: 800; color: var(--dark); margin: 20px 0 0; line-height: 1.1; }
+  .sheet-tagline { font-size: 1.05rem; color: var(--text-muted); margin: 4px 0 0; }
+  .sheet-h { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dark); margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+  .sheet-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin-bottom: 12px; }
+  .sheet-table th, .sheet-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .sheet-table th { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8rem; color: var(--text-muted); }
+  .sheet-table .num { text-align: right; white-space: nowrap; font-weight: 700; }
+  .sheet-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .sheet-terms dt { font-family: var(--font-head); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+  .sheet-terms dd { margin: 2px 0 0; font-size: 0.92rem; font-weight: 600; color: var(--dark); }
+  .sheet-specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 32px; }
+  .sheet-spec { break-inside: avoid; }
+  .sheet-spec h3 { font-family: var(--font-head); font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dark); margin: 0 0 6px; }
+  .sheet-spec ul { list-style: none; padding: 0; margin: 0; }
+  .sheet-spec li { font-size: 0.88rem; line-height: 1.45; padding: 2px 0 2px 14px; position: relative; }
+  .sheet-spec li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; background: var(--accent); }
+  .sheet-asof { margin: 24px 0 0; padding: 10px 12px; border: 1px solid var(--border); background: var(--light); font-size: 0.88rem; }
+  .sheet-foot { margin-top: 20px; padding-top: 10px; border-top: 2px solid var(--dark); font-size: 0.82rem; }
+  .sheet-foot p { margin: 2px 0; word-break: break-all; }
+  .sheet-foot a { color: var(--accent); }
+
+  @media (max-width: 700px) {
+    .spec-page { padding: 20px 12px 48px; }
+    .spec-sheet { padding: 20px 16px; }
+    .sheet-specs { grid-template-columns: 1fr; }
+    .sheet-doc { text-align: left; }
+    .sheet-title { font-size: 1.9rem; }
+    .sheet-table th, .sheet-table td { padding: 6px 6px; font-size: 0.85rem; }
+  }
+
+  @media print {
+    @page { margin: 0.5in; }
+    .topbar, .navbar, .footer, .dwight-btn, .dwight-panel, .no-print, button { display: none !important; }
+    body, .spec-page { background: var(--white) !important; }
+    .spec-page { padding: 0 !important; }
+    .spec-sheet { border: 0; padding: 0; max-width: none; color: var(--dark); }
+    .sheet-title { font-size: 1.9rem; margin-top: 12px; }
+    .sheet-h { margin: 16px 0 8px; border-color: var(--dark); }
+    .sheet-specs { grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+    .sheet-spec li { font-size: 0.8rem; }
+    .sheet-spec li::before { background: var(--dark); }
+    .sheet-table, .sheet-terms, .sheet-asof, .sheet-foot { break-inside: avoid; }
+    .sheet-table th, .sheet-table td { font-size: 0.85rem; padding: 5px 8px; }
+    .sheet-table th, .sheet-doc, .sheet-tagline, .sheet-terms dt { color: var(--dark); }
+    .sheet-asof { background: none; border-color: var(--dark); }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>

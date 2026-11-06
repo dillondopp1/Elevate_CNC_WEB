@@ -47,6 +47,15 @@ const catalog = PRODUCTS.map((p) => ({
           <fieldset class="roi-step">
             <legend><span class="roi-num">1</span> Your figures</legend>
             <p class="roi-fine">All fields start empty. Fill in what applies to you; leave the rest blank.</p>
+            <div class="form-group roi-mode">
+              <span class="roi-mode-q">How do you get these parts today?</span>
+              <label><input type="radio" name="roi-mode" value="outsource" checked /> I pay someone else to make them</label>
+              <label><input type="radio" name="roi-mode" value="inhouse" /> I make them in-house by hand</label>
+              <span class="roi-fine">
+                We count one or the other, never both. A part you outsource is not also costing
+                you bench time, and adding the two together would roughly double the saving.
+              </span>
+            </div>
             <div class="roi-fields">
               <div class="form-group">
                 <label for="roi-parts">Parts per week you make or outsource</label>
@@ -210,8 +219,14 @@ const catalog = PRODUCTS.map((p) => ({
       let counted = 0;
       const parts_: number[] = [];
 
-      // Outsourcing line
-      if (monthly !== null) {
+      const mode = (document.querySelector('input[name="roi-mode"]:checked') as HTMLInputElement | null)?.value || 'outsource';
+
+      // Outsourcing line -- only when that is how they get the parts today.
+      if (mode !== 'outsource') {
+        if (monthly !== null || perPart !== null) {
+          skipped.push('Outsourcing cost not counted: you said you make these parts in-house.');
+        }
+      } else if (monthly !== null) {
         total += monthly;
         parts_.push(monthly);
         counted++;
@@ -227,8 +242,12 @@ const catalog = PRODUCTS.map((p) => ({
         skipped.push('Outsourcing cost not counted: it also needs parts per week.');
       }
 
-      // Own labour line
-      if (rate !== null && hours !== null && parts !== null) {
+      // Own labour line -- only when they make the parts themselves today.
+      if (mode !== 'inhouse') {
+        if (rate !== null || hours !== null) {
+          skipped.push('Your labour was not counted: you said you outsource these parts today.');
+        }
+      } else if (rate !== null && hours !== null && parts !== null) {
         const v = Math.round(rate * hours * parts * WEEKS_PER_MONTH);
         total += v;
         parts_.push(v);
@@ -291,6 +310,8 @@ const catalog = PRODUCTS.map((p) => ({
       calc();
     });
     $('roi-form').addEventListener('input', calc);
+    // Radios fire 'input' in modern browsers, but 'change' is the reliable one.
+    $('roi-form').addEventListener('change', calc);
     $('roi-form').addEventListener('submit', (e) => e.preventDefault());
 
     renderSizes();
@@ -340,4 +361,8 @@ const catalog = PRODUCTS.map((p) => ({
   @media (max-width: 480px) {
     .roi-headline { grid-template-columns: 1fr; }
   }
+  .roi-mode { margin-bottom: 20px; }
+  .roi-mode-q { display: block; font-weight: 700; margin-bottom: 8px; }
+  .roi-mode label { display: block; margin-bottom: 6px; cursor: pointer; font-weight: 400; }
+  .roi-mode input { margin-right: 8px; }
 </style>

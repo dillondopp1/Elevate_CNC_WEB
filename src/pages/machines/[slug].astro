@@ -101,6 +101,7 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
       <p class="section-label">Full Specifications</p>
       <h2 class="section-title">What's Included</h2>
       <div class="title-rule"></div>
+      <p style="margin-top:16px;"><a href={`/machines/${p.slug}/spec`} class="btn btn-outline" style="color:var(--dark); border-color:var(--border);">Download spec sheet (PDF)</a> <span class="model-price-sub">Opens a one-page sheet you can print or save as PDF.</span></p>
       <div class="spec-sections">
         {p.specs.map((section: any) => (
           <div class="spec-section">
