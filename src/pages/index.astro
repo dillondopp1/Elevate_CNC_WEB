@@ -1,6 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { PRODUCTS, fmtPrice, minPrice, productBySlug } from '../lib/products.js';
+import Testimonials from '../components/Testimonials.astro';
+import InstallGallery from '../components/InstallGallery.astro';
+import TrustFacts from '../components/TrustFacts.astro';
 const ridge = productBySlug('ridge');
 
 const softwareLogos = [
@@ -286,6 +289,10 @@ const softwareLogos = [
       </div>
     </div>
   </section>
+
+  <TrustFacts />
+  <InstallGallery />
+  <Testimonials />
 
   <!-- ====== TESTIMONIALS ====== -->
   <section class="testimonials">

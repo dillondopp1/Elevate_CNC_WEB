@@ -2,6 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import { PRODUCTS, fmtPrice, minPrice, maxPrice, LEAD_TIME, FINANCING } from '../../lib/products.js';
 import TrustBand from '../../components/TrustBand.astro';
+import Testimonials from '../../components/Testimonials.astro';
+import InstallGallery from '../../components/InstallGallery.astro';
 
 export function getStaticPaths() {
   return PRODUCTS.map(p => ({ params: { slug: p.slug }, props: { p } }));
@@ -108,6 +110,9 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
       </div>
     </div>
   </section>
+
+  <InstallGallery />
+  <Testimonials />
 
   <!-- Custom CTA -->
   <section style="padding: var(--section-pad); background: var(--dark);">

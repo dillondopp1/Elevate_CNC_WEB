@@ -1,0 +1,41 @@
+---
+import { validInstalls } from '../lib/proof.js';
+const items = validInstalls();
+const caption = (i) => [i.shop, i.city].filter(Boolean).join(', ');
+---
+{items.length > 0 && (
+  <section class="install-section">
+    <div class="container">
+      <p class="section-label">In Real Shops</p>
+      <h2 class="section-title">Installed and Running</h2>
+      <div class="title-rule"></div>
+      <div class="install-grid">
+        {items.map((i) => (
+          <figure class="install-photo">
+            <img src={i.image} alt={i.alt} loading="lazy" />
+            {(caption(i) || i.machine) && (
+              <figcaption>
+                {caption(i) && <span class="install-by">{caption(i)}</span>}
+                {i.machine && <span class="install-machine">{i.machine}</span>}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+    </div>
+  <style is:inline>
+    .install-section { padding: var(--section-pad); background: var(--white); }
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+    .install-photo { margin: 0; background: var(--light); border: 1px solid var(--border); }
+    .install-photo img { display: block; width: 100%; height: auto; }
+    .install-photo figcaption { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; }
+    .install-by { font-weight: 700; color: var(--dark); }
+    .install-machine { font-size: 0.85rem; color: var(--text-muted); }
+  </style>
+  </section>
+)}
