@@ -1712,3 +1712,38 @@ a { color: inherit; text-decoration: none; }
 .lineup-fact { background: var(--light); border-left: 3px solid var(--accent); padding: 14px 16px; }
 .lineup-fact strong { display: block; font-family: var(--font-head); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; }
 .lineup-fact span { font-size: 0.9rem; color: var(--text); }
+
+/* ==========================================
+   LEGAL PAGES (privacy, terms)
+   ========================================== */
+.legal-section { padding: var(--section-pad) 24px; background: var(--white); }
+.legal-body { max-width: 760px; }
+.legal-body p,
+.legal-body li { color: var(--text-muted); line-height: 1.75; }
+.legal-body p { margin-bottom: 18px; }
+.legal-body h2 {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 40px 0 14px;
+  color: var(--dark);
+}
+.legal-body h3 {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  margin: 26px 0 10px;
+  color: var(--dark);
+}
+.legal-body ul { margin: 0 0 18px 22px; }
+.legal-body li { margin-bottom: 9px; }
+.legal-body a { color: var(--accent); }
+.legal-note {
+  margin-top: 44px;
+  padding: 18px 20px;
+  border-left: 3px solid var(--accent);
+  background: var(--light);
+  font-size: 0.9rem;
+}
+.footer-legal-links a { color: inherit; }
+.footer-legal-links a:hover { color: var(--accent); }
