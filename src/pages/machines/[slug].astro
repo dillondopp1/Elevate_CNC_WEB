@@ -56,7 +56,7 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
           <span class="spec-label">Price</span>
           <div class="model-price">{fmtPrice(minPrice(p))} – {fmtPrice(maxPrice(p))}</div>
           <p class="model-price-sub">{p.sizes.length} table sizes · {LEAD_TIME.toLowerCase()}</p>
-          <a href="/#contact" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px;">Get a Quote</a>
+          <a href={`/quote?machine=${p.slug}`} class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px;">Build your quote</a>
           <a href="/financing" class="btn btn-outline" style="width:100%; justify-content:center; margin-top:10px; color:var(--dark); border-color:var(--border);">See Financing Options</a>
           <p class="model-price-sub" style="margin-top:12px;">{FINANCING}.</p>
         </div>
@@ -77,7 +77,7 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
             <div class="vc-area">{v.area} working area</div>
             <div class="vc-price">{fmtPrice(v.price)}</div>
             <div class="vc-monthly">SKU {v.sku}</div>
-            <a href="/#contact" class="btn btn-primary vc-btn">Get a Quote</a>
+            <a href={`/quote?machine=${p.slug}&size=${v.sku}`} class="btn btn-primary vc-btn">Build your quote</a>
           </div>
         ))}
       </div>
