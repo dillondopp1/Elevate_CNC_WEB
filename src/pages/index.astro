@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { PRODUCTS, fmtPrice, minPrice, productBySlug } from '../lib/products.js';
+import { COMPANY_STATS } from '../lib/proof.js';
 import Testimonials from '../components/Testimonials.astro';
 import InstallGallery from '../components/InstallGallery.astro';
 const ridge = productBySlug('ridge');
@@ -33,7 +34,7 @@ const softwareLogos = [
       </p>
       <div class="hero-actions">
         <a href="#machines" class="btn btn-primary">Shop Machines</a>
-        <a href="#contact" class="btn btn-outline">Get a Quote</a>
+        <a href="/quote" class="btn btn-outline">Get a Quote</a>
       </div>
     </div>
   </section>
@@ -41,11 +42,15 @@ const softwareLogos = [
   <!-- ====== STATS / SOCIAL PROOF STRIP ====== -->
   <div class="stats-strip">
     <div class="stats-inner container">
-      <div class="stat-item">
-        <span class="stat-num">100+</span>
-        <span class="stat-label">Machines Sold</span>
-      </div>
-      <div class="stat-divider"></div>
+      {COMPANY_STATS.machinesSold !== null && COMPANY_STATS.machinesSold !== undefined && COMPANY_STATS.machinesSold !== '' && (
+        <>
+          <div class="stat-item">
+            <span class="stat-num">{COMPANY_STATS.machinesSold}</span>
+            <span class="stat-label">Machines Sold</span>
+          </div>
+          <div class="stat-divider"></div>
+        </>
+      )}
       <div class="stat-item">
         <span class="stat-num">3</span>
         <span class="stat-label">Machine Series</span>
@@ -133,7 +138,7 @@ const softwareLogos = [
             <div class="spec-item"><span class="spec-label">Price</span><span class="spec-val spec-price">From {fmtPrice(minPrice(ridge))}</span></div>
           </div>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:32px;">
-            <a href="#contact" class="btn btn-primary">Get a Quote</a>
+            <a href="/quote?machine=ridge" class="btn btn-primary">Get a Quote</a>
             <a href="/machines/ridge" class="btn btn-dark">See Full Specs</a>
           </div>
         </div>
@@ -224,7 +229,7 @@ const softwareLogos = [
             <tr><td>Best For</td>{PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}>{p.bestFor}</td>)}</tr>
             <tr>
               <td></td>
-              {PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}><a href="#contact" class={`btn ${p.recommended ? 'btn-primary' : 'btn-dark'}`} style="padding:10px 16px; font-size:0.8rem;">Quote</a></td>)}
+              {PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}><a href={`/quote?machine=${p.slug}`} class={`btn ${p.recommended ? 'btn-primary' : 'btn-dark'}`} style="padding:10px 16px; font-size:0.8rem;">Quote</a></td>)}
             </tr>
           </tbody>
         </table>
@@ -240,8 +245,9 @@ const softwareLogos = [
           <p class="financing-banner-eyebrow">Financing Available</p>
           <h3 class="financing-banner-title">Put Your Machine to Work Before It's Paid Off</h3>
           <p class="financing-banner-sub">
-            Equipment financing options available for qualified buyers. Your machine generates
-            revenue from day one — let it pay for itself.
+            Equipment financing options available for qualified buyers. Financing keeps your
+            capital free for materials, payroll and the next job. Run your own numbers on the
+            <a href="/roi" style="color:inherit; text-decoration:underline;">ROI page</a>.
           </p>
         </div>
         <a href="/financing" class="btn btn-primary" style="flex-shrink:0; white-space:nowrap;">Apply for Financing →</a>

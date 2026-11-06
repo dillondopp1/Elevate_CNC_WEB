@@ -121,6 +121,8 @@ const catalog = PRODUCTS.map((p) => ({
             </p>
           </div>
 
+          <p class="q-fine q-notlocked">Prices are not locked until a written quote is issued.</p>
+
           <div class="no-print q-actions">
             <button type="button" class="btn btn-outline q-print-btn" id="q-print">Print / save as PDF</button>
           </div>
@@ -182,7 +184,9 @@ const catalog = PRODUCTS.map((p) => ({
             <label for="q-notes">Notes</label>
             <textarea id="q-notes" name="notes" placeholder="Shop voltage, delivery location, what you plan to cut, questions for Dillon..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Request this quote</button>
+          <button type="submit" class="btn btn-primary" id="q-submit" style="align-self:flex-start;" disabled>Request this quote</button>
+          <noscript><p class="q-fine">This form needs JavaScript to attach your configuration. Please call (208) 557-1587 and Dillon will quote you directly.</p></noscript>
+          <p class="q-fine">What you send goes to Elevate CNC to prepare your quote. See our <a href="/privacy">privacy policy</a>.</p>
           <p class="q-error" id="q-error" hidden>
             Something went wrong sending that. Please call (208) 557-1587 or email info@elevatecnc.com and mention the configuration above.
           </p>
@@ -242,7 +246,7 @@ const catalog = PRODUCTS.map((p) => ({
         .map(
           (a) => `<label class="q-option"><input type="checkbox" name="addon" value="${a.id}" ${addOnIds.has(a.id) ? 'checked' : ''}>
           <span class="q-option-body"><span class="q-option-title">${a.name}</span>
-          <span class="q-option-sub">${a.note}</span></span>
+          <span class="q-option-sub">${a.note || ''}</span></span>
           <span class="q-option-price">+${money(a.price)}</span></label>`
         )
         .join('');
@@ -351,6 +355,8 @@ const catalog = PRODUCTS.map((p) => ({
 
     renderOptions();
     update();
+    // A real configuration is now set; only now can the request be submitted.
+    ($('q-submit') as HTMLButtonElement).disabled = false;
   </script>
 </Layout>
 

@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { PRODUCTS, fmtPrice, LEAD_TIME, WARRANTY } from '../lib/products.js';
+import { PRODUCTS, fmtPrice, minPrice, LEAD_TIME, WARRANTY } from '../lib/products.js';
 
 // Pull what the published spec actually says, per machine. Nothing here is typed in by hand.
 const allItems = (p: any): string[] => p.specs.flatMap((s: any) => s.items);
@@ -212,7 +212,7 @@ const siteRows = PRODUCTS.map((p) => ({
         <h2 class="section-title">Ready to see your number?</h2>
         <div class="title-rule"></div>
         <p class="wte-lede">
-          Prices run from {fmtPrice(Math.min(...PRODUCTS.map((p) => p.sizes[0].price)))} up and are published on each machine page.
+          Prices run from {fmtPrice(Math.min(...PRODUCTS.map((p) => minPrice(p))))} up and are published on each machine page.
           Want to check the arithmetic against your own shop first? Try the <a href="/roi">payback calculator</a>,
           which uses only your own numbers. Paying over time? See <a href="/financing">financing</a>.
         </p>

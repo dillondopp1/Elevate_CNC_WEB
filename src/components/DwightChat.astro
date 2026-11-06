@@ -27,6 +27,8 @@
     </div>
   </div>
 
+  <p class="dwight-ai-note">AI assistant. What you type is sent to Anthropic to generate a reply. <a href="/privacy">Privacy</a></p>
+
   <div class="dwight-messages" id="dwight-messages">
     <div class="dwight-msg dwight-msg--agent">
       <div class="dwight-msg-bubble">
@@ -152,6 +154,16 @@
     color: #8a9bb0;
     margin-top: 1px;
   }
+  .dwight-ai-note {
+    margin: 0;
+    padding: 6px 16px;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: #8a9bb0;
+    border-bottom: 1px solid #2d3748;
+    flex-shrink: 0;
+  }
+  .dwight-ai-note a { color: inherit; text-decoration: underline; }
   .dwight-status {
     display: flex;
     align-items: center;

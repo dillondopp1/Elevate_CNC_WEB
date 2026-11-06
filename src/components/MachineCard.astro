@@ -39,7 +39,7 @@ const { product: p } = Astro.props;
 
     <div class="machine-card-actions">
       <a href={`/machines/${p.slug}`} class="btn btn-dark machine-card-btn">View Full Specs</a>
-      <a href="/#contact" class="btn btn-primary machine-card-btn">Get a Quote</a>
+      <a href={`/quote?machine=${p.slug}`} class="btn btn-primary machine-card-btn">Get a Quote</a>
     </div>
   </div>
 </article>
