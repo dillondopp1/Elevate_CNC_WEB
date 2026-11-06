@@ -1705,3 +1705,14 @@ a { color: inherit; text-decoration: none; }
 }
 .footer-legal-links a { color: inherit; }
 .footer-legal-links a:hover { color: var(--accent); }
+
+/* Long button labels must not push the page wider than the viewport on phones.
+   The machine page's "Spec sheet — print or save as PDF" link overflowed at 375px. */
+@media (max-width: 480px) {
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    word-break: break-word;
+  }
+}
