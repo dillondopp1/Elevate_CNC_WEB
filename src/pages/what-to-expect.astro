@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { PRODUCTS, fmtPrice, minPrice, LEAD_TIME, WARRANTY, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, SALE_TERMS, WARRANTY_WEAR_ITEMS } from '../lib/products.js';
+import { PRODUCTS, fmtPrice, minPrice, LEAD_TIME, WARRANTY, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, SALE_TERMS, WARRANTY_WEAR_ITEMS, WARRANTY_EXCLUDED_CAUSES } from '../lib/products.js';
 
 // Pull what the published spec actually says, per machine. Nothing here is typed in by hand.
 const allItems = (p: any): string[] => p.specs.flatMap((s: any) => s.items);
@@ -225,6 +225,7 @@ const siteRows = PRODUCTS.map((p) => ({
             <h3 class="wte-subhead">What the warranty does not cover</h3>
             <ul class="wte-list">
               <li><strong>Normal wear items:</strong> {WARRANTY_WEAR_ITEMS.join(', ')}.</li>
+              <li><strong>Damage from:</strong> {WARRANTY_EXCLUDED_CAUSES.join(', ')}.</li>
               <li><strong>Vacuum pumps are excluded.</strong> If a pump fails, we supply a replacement at our cost from our supplier.</li>
               <li>Our Terms and Conditions of Sale, which accompany every quote, list the full set of exclusions.</li>
             </ul>

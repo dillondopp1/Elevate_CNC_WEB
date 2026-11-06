@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { LEAD_TIME, WARRANTY, FINANCING, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, SALE_TERMS, WARRANTY_WEAR_ITEMS, COMPANY_ADDRESS as A } from '../lib/products.js';
+import { LEAD_TIME, WARRANTY, FINANCING, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, SALE_TERMS, WARRANTY_WEAR_ITEMS, WARRANTY_EXCLUDED_CAUSES, COMPANY_ADDRESS as A } from '../lib/products.js';
 
 const updated = 'November 6, 2026';
 ---
@@ -91,7 +91,8 @@ const updated = 'November 6, 2026';
         our remote support; on-site service is billed at standard rates plus travel.
       </p>
       <p>
-        It does not cover normal wear items ({WARRANTY_WEAR_ITEMS.join(', ')}). <strong>Vacuum pumps are
+        It does not cover damage from {WARRANTY_EXCLUDED_CAUSES.join(', ')}, or normal
+        wear items ({WARRANTY_WEAR_ITEMS.join(', ')}). <strong>Vacuum pumps are
         excluded.</strong> If a pump fails, we supply a replacement at our cost from our supplier. Our full
         Terms and Conditions of Sale list every exclusion.
       </p>

@@ -41,6 +41,14 @@ export const SALE_TERMS = {
 };
 // Normal wear items and exclusions from the owner's warranty terms.
 export const WARRANTY_WEAR_ITEMS = ['cutting tools', 'collets', 'belts', 'filters', 'bellows', 'gaskets', 'spoilboards'];
+// Damage causes excluded from the warranty, per Terms and Conditions of Sale sec. 10.
+export const WARRANTY_EXCLUDED_CAUSES = [
+  'collisions or crashes',
+  'improper programming or operation',
+  'neglect or lack of maintenance',
+  'power surges or incorrect supply power',
+  'unauthorized modifications',
+];
 // Per the owner's invoice and Terms and Conditions of Sale.
 export const COMPANY_ADDRESS = {
   name: 'Elevate CNC LLC',
