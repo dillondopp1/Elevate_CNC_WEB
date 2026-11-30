@@ -2,6 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import { PRODUCTS, fmtPrice, minPrice, maxPrice, LEAD_TIME, FINANCING } from '../../lib/products.js';
 import TrustBand from '../../components/TrustBand.astro';
+import Testimonials from '../../components/Testimonials.astro';
+import InstallGallery from '../../components/InstallGallery.astro';
+import TrustFacts from '../../components/TrustFacts.astro';
 
 export function getStaticPaths() {
   return PRODUCTS.map(p => ({ params: { slug: p.slug }, props: { p } }));
@@ -53,9 +56,11 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
           <span class="spec-label">Price</span>
           <div class="model-price">{fmtPrice(minPrice(p))} – {fmtPrice(maxPrice(p))}</div>
           <p class="model-price-sub">{p.sizes.length} table sizes · {LEAD_TIME.toLowerCase()}</p>
-          <a href="/#contact" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px;">Get a Quote</a>
+          <a href={`/quote?machine=${p.slug}`} class="btn btn-primary" style="width:100%; justify-content:center; margin-top:12px;">Build your quote</a>
           <a href="/financing" class="btn btn-outline" style="width:100%; justify-content:center; margin-top:10px; color:var(--dark); border-color:var(--border);">See Financing Options</a>
           <p class="model-price-sub" style="margin-top:12px;">{FINANCING}.</p>
+          <p class="model-price-sub"><a href={`/roi?machine=${p.slug}`} style="color:var(--accent); font-weight:600;">Work out your payback</a> using your own numbers.</p>
+          <p class="model-price-sub"><a href="/what-to-expect" style="color:var(--accent); font-weight:600;">What to expect</a> after you order.</p>
         </div>
       </div>
     </div>
@@ -74,7 +79,7 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
             <div class="vc-area">{v.area} working area</div>
             <div class="vc-price">{fmtPrice(v.price)}</div>
             <div class="vc-monthly">SKU {v.sku}</div>
-            <a href="/#contact" class="btn btn-primary vc-btn">Get a Quote</a>
+            <a href={`/quote?machine=${p.slug}&size=${v.sku}`} class="btn btn-primary vc-btn">Build your quote</a>
           </div>
         ))}
       </div>
@@ -96,6 +101,7 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
       <p class="section-label">Full Specifications</p>
       <h2 class="section-title">What's Included</h2>
       <div class="title-rule"></div>
+      <p style="margin-top:16px;"><a href={`/machines/${p.slug}/spec`} class="btn btn-outline" style="color:var(--dark); border-color:var(--border);">Spec sheet — print or save as PDF</a> <span class="model-price-sub">Opens a one-page sheet you can print or save as PDF.</span></p>
       <div class="spec-sections">
         {p.specs.map((section: any) => (
           <div class="spec-section">
@@ -108,6 +114,10 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
       </div>
     </div>
   </section>
+
+  <TrustFacts />
+  <InstallGallery />
+  <Testimonials />
 
   <!-- Custom CTA -->
   <section style="padding: var(--section-pad); background: var(--dark);">

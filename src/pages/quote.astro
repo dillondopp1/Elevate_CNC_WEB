@@ -1,0 +1,511 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PRODUCTS, fmtPrice, LEAD_TIME, WARRANTY, FINANCING, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, COMPANY_ADDRESS } from '../lib/products.js';
+
+// Default machine = the one flagged `recommended` in products.js.
+const defaultProduct = PRODUCTS.find((p) => p.recommended) || PRODUCTS[0];
+const defaultMachine = defaultProduct.slug;
+
+// Stable add-on id for the URL, derived from the name (e.g. "9-spindle-vertical-drill-bank").
+function addOnId(a: { name: string }, i: number) {
+  return (
+    a.name
+      .replace(/\(.*?\)/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || `addon-${i}`
+  );
+}
+
+// Everything the client script needs, straight from products.js.
+const catalog = PRODUCTS.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  sizes: p.sizes.map((s) => ({ size: s.size, sku: s.sku, price: s.price, area: s.area })),
+  addOns: p.addOns.map((a, i) => ({ id: addOnId(a, i), name: a.name, price: a.price, note: a.note })),
+}));
+
+// Destination choices: the three owner-priced zones, plus two with no owner-given
+// figure. Those two carry price: null and are "Quoted separately" (never a zone fallback).
+const destinations = [
+  ...FREIGHT_ZONES.map((z) => ({ id: z.id, label: z.label, price: z.price as number | null, idaho: false })),
+  { id: 'idaho', label: 'Idaho', price: null, idaho: true },
+  { id: 'unsure', label: 'Outside the lower 48 / not sure', price: null, idaho: false },
+];
+const defaultDest = 'unsure';
+const taxIdaho = 'Idaho sales tax applies — calculated on your written quote';
+const taxOther = "Not included — sales/use tax is the purchaser's responsibility";
+const addr = `${COMPANY_ADDRESS.name}, ${COMPANY_ADDRESS.street}, ${COMPANY_ADDRESS.city}, ${COMPANY_ADDRESS.state} ${COMPANY_ADDRESS.zip}`;
+---
+
+<Layout
+  title="Build Your Quote"
+  description="Configure an Elevate CNC router and see published pricing with freight, training and tax shown as separate lines. Request a quote."
+  currentPage="/quote"
+>
+  <div class="page-hero no-print">
+    <div class="page-hero-inner">
+      <p class="page-hero-label">Quote</p>
+      <h1 class="page-hero-title">Build Your Quote</h1>
+      <p class="page-hero-sub">Pick a machine, size and options. Published machine pricing, with freight and tax shown separately.</p>
+    </div>
+  </div>
+
+  <section class="quote-section">
+    <div class="container">
+      <div class="quote-grid">
+
+        <!-- LEFT: configurator -->
+        <div class="quote-config no-print">
+          <fieldset class="q-step">
+            <legend><span class="q-num">1</span> Machine</legend>
+            <div class="q-options" id="q-machines">
+              {PRODUCTS.map((p) => (
+                <label class="q-option">
+                  <input type="radio" name="machine" value={p.slug} checked={p.slug === defaultMachine} />
+                  <span class="q-option-body">
+                    <span class="q-option-title">{p.name}{p.recommended ? ' (recommended)' : ''}</span>
+                    <span class="q-option-sub">{p.tagline}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="q-step">
+            <legend><span class="q-num">2</span> Table size</legend>
+            <div class="q-options" id="q-sizes"></div>
+          </fieldset>
+
+          <fieldset class="q-step">
+            <legend><span class="q-num">3</span> Where is the machine going?</legend>
+            <div class="q-options" id="q-dests">
+              {destinations.map((d) => (
+                <label class="q-option">
+                  <input type="radio" name="dest" value={d.id} checked={d.id === defaultDest} />
+                  <span class="q-option-body">
+                    <span class="q-option-title">{d.label}</span>
+                    <span class="q-option-sub">{d.price !== null ? `Freight ${fmtPrice(d.price)}` : 'Freight quoted separately'}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="q-step" id="q-addons-step" hidden>
+            <legend><span class="q-num">4</span> Optional add-ons</legend>
+            <div class="q-options" id="q-addons"></div>
+          </fieldset>
+
+          <noscript><p class="q-fine">This configurator needs JavaScript. Call (208) 557-1587 and Dillon will quote you directly.</p></noscript>
+        </div>
+
+        <!-- RIGHT: the quote (this is what prints) -->
+        <aside class="quote-sheet" id="quote-sheet">
+          <div class="print-only quote-print-head">
+            <p class="qp-brand">Elevate CNC</p>
+            <p>{addr}</p>
+            <p>(208) 557-1587 &middot; info@elevatecnc.com</p>
+            <p>elevatecnc.netlify.app</p>
+            <p class="qp-draft">Machine configuration quote. Final quote is reviewed and issued by Elevate CNC.</p>
+          </div>
+
+          <p class="section-label no-print">Your configuration</p>
+          <h2 class="q-machine-name" id="q-machine-name">{defaultProduct.name}</h2>
+          <p class="q-machine-meta" id="q-machine-meta"></p>
+
+          <table class="q-lines">
+            <thead><tr><th>Item</th><th>SKU</th><th class="num">Price</th></tr></thead>
+            <tbody id="q-lines"><tr><td>{defaultProduct.name}, {defaultProduct.sizes[0].size}</td><td>{defaultProduct.sizes[0].sku}</td><td class="num">{fmtPrice(defaultProduct.sizes[0].price)}</td></tr></tbody>
+            <tfoot>
+              <tr class="q-total"><th colspan="2" id="q-total-label">Total (freight not included)</th><td class="num" id="q-total">{fmtPrice(defaultProduct.sizes[0].price)}</td></tr>
+            </tfoot>
+          </table>
+          <p class="q-fine q-total-note" id="q-total-note">Freight is quoted separately and is not in this total. Sales/use tax is not included.</p>
+
+          <dl class="q-terms">
+            <div><dt>Lead time</dt><dd>{LEAD_TIME}</dd></div>
+            <div><dt>Warranty</dt><dd>{WARRANTY}</dd></div>
+            <div><dt>Financing</dt><dd>{FINANCING}</dd></div>
+            <div><dt>Payment</dt><dd>{PAYMENT_TERMS}</dd></div>
+            <div><dt>Prices valid</dt><dd>{PRICE_VALID_DAYS} days</dd></div>
+          </dl>
+
+          <div class="q-included">
+            <h3>Included in this price</h3>
+            <p class="q-fine">Taken from the machine's published specification.</p>
+            {PRODUCTS.map((p) => (
+              <div class="q-inc-block" data-inc={p.slug} hidden={p.slug !== defaultMachine}>
+                {p.specs.map((sec: any) => (
+                  <div class="q-inc-sec">
+                    <h4>{sec.heading}</h4>
+                    <ul>{sec.items.map((it: string) => <li>{it}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            ))}
+            <h3>Not itemized on this quote</h3>
+            <p class="q-fine">
+              Only what is listed above is included in the total. Sales/use tax is not included, and
+              neither is your site preparation (electrical work by a licensed electrician, compressed air,
+              a forklift to unload). See <a href="/what-to-expect">What to Expect</a>. Dillon confirms
+              everything in writing when he sends your quote.
+            </p>
+          </div>
+
+          <p class="q-fine q-notlocked">Prices are valid for {PRICE_VALID_DAYS} days. {PAYMENT_TERMS}. The written quote Elevate CNC issues governs the sale.</p>
+
+          <div class="no-print q-actions">
+            <button type="button" class="btn btn-outline q-print-btn" id="q-print">Print / save as PDF</button>
+          </div>
+
+          <div class="print-only q-print-url">
+            <p>Configuration link: <span id="q-print-url"></span></p>
+            <p id="q-print-date"></p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Request form -->
+      <div class="quote-request no-print" id="request">
+        <p class="section-label">Request this quote</p>
+        <h2 class="section-title">Send this configuration to Dillon</h2>
+        <div class="title-rule"></div>
+        <p class="q-honest">
+          Submitting this does not email you an instant quote. It goes to Dillon, who reviews
+          your configuration personally and sends you the quote himself.
+        </p>
+
+        <form class="contact-form quote-form" name="quote-request" method="POST" action="/quote" data-netlify="true" netlify-honeypot="bot-field" id="quote-form">
+          <input type="hidden" name="form-name" value="quote-request" />
+          <input type="hidden" name="quote_url" id="f-quote-url" value="" />
+          <input type="hidden" name="machine" id="f-machine" value={defaultProduct.name} />
+          <input type="hidden" name="machine_slug" id="f-machine-slug" value={defaultProduct.slug} />
+          <input type="hidden" name="size" id="f-size" value="" />
+          <input type="hidden" name="sku" id="f-sku" value="" />
+          <input type="hidden" name="addons" id="f-addons" value="" />
+          <input type="hidden" name="base_price" id="f-base" value="" />
+          <input type="hidden" name="addons_total" id="f-addons-total" value="" />
+          <input type="hidden" name="total" id="f-total" value="" />
+          <input type="hidden" name="destination" id="f-dest" value="" />
+          <input type="hidden" name="freight_zone" id="f-freight-zone" value="" />
+          <input type="hidden" name="freight" id="f-freight" value="" />
+          <input type="hidden" name="training" id="f-training" value="" />
+          <input type="hidden" name="sales_tax" id="f-tax" value="" />
+          <input type="hidden" name="total_note" id="f-total-note" value="" />
+          <input type="hidden" name="payment_terms" value={PAYMENT_TERMS} />
+          <input type="hidden" name="price_valid_days" value={String(PRICE_VALID_DAYS)} />
+          <input type="hidden" name="lead_time" value={LEAD_TIME} />
+          <input type="hidden" name="warranty" value={WARRANTY} />
+          <input type="hidden" name="config_summary" id="f-summary" value="" />
+          <p hidden><label>Do not fill this out: <input name="bot-field" /></label></p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="q-name">Name *</label>
+              <input type="text" id="q-name" name="name" required autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="q-company">Company</label>
+              <input type="text" id="q-company" name="company" autocomplete="organization" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="q-email">Email *</label>
+              <input type="email" id="q-email" name="email" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="q-phone">Phone</label>
+              <input type="tel" id="q-phone" name="phone" autocomplete="tel" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="q-notes">Notes</label>
+            <textarea id="q-notes" name="notes" placeholder="Shop voltage, delivery location, what you plan to cut, questions for Dillon..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="q-submit" style="align-self:flex-start;" disabled>Request this quote</button>
+          <noscript><p class="q-fine">This form needs JavaScript to attach your configuration. Please call (208) 557-1587 and Dillon will quote you directly.</p></noscript>
+          <p class="q-fine">What you send goes to Elevate CNC to prepare your quote. See our <a href="/privacy">privacy policy</a>.</p>
+          <p class="q-error" id="q-error" hidden>
+            Something went wrong sending that. Please call (208) 557-1587 or email info@elevatecnc.com and mention the configuration above.
+          </p>
+        </form>
+
+        <div class="q-confirm" id="q-confirm" hidden role="status" tabindex="-1">
+          <h3>Request received</h3>
+          <p>
+            Thanks. Your configuration is with Dillon now. He reviews every quote request personally
+            and will send your quote himself. It is not generated automatically, so it will not arrive instantly.
+          </p>
+          <p>
+            Want to talk sooner? Call <a href="tel:+12085571587">(208) 557-1587</a>. You can also use the
+            print button above to keep a copy of this configuration.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="quote-data" set:html={JSON.stringify({ catalog, defaultMachine, destinations, defaultDest, training: TRAINING, taxIdaho, taxOther })}></script>
+
+  <script>
+    type Size = { size: string; sku: string; price: number; area: string };
+    type AddOn = { id: string; name: string; price: number; note: string };
+    type Machine = { slug: string; name: string; sizes: Size[]; addOns: AddOn[] };
+    type Dest = { id: string; label: string; price: number | null; idaho: boolean };
+
+    const data = JSON.parse(document.getElementById('quote-data')!.textContent || '{}');
+    const catalog: Machine[] = data.catalog;
+    const destinations: Dest[] = data.destinations;
+    const training = data.training;
+    const money = (n: number) => '$' + Number(n).toLocaleString('en-US');
+    const $ = (id: string) => document.getElementById(id)!;
+
+    // ---- state from URL ----
+    const params = new URLSearchParams(location.search);
+    let machine: Machine =
+      catalog.find((m) => m.slug === params.get('machine')) ||
+      catalog.find((m) => m.slug === data.defaultMachine) ||
+      catalog[0];
+    let size: Size = machine.sizes.find((s) => s.sku === params.get('size')) || machine.sizes[0];
+    let addOnIds = new Set<string>(
+      (params.get('addons') || '').split(',').filter((id) => machine.addOns.some((a) => a.id === id))
+    );
+
+    let dest: Dest =
+      destinations.find((d) => d.id === params.get('dest')) ||
+      destinations.find((d) => d.id === data.defaultDest) ||
+      destinations[destinations.length - 1];
+
+    const machineRadios = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="machine"]'));
+
+    function renderOptions() {
+      $('q-sizes').innerHTML = machine.sizes
+        .map(
+          (s) => `<label class="q-option"><input type="radio" name="size" value="${s.sku}" ${s.sku === size.sku ? 'checked' : ''}>
+          <span class="q-option-body"><span class="q-option-title">${s.size}</span>
+          <span class="q-option-sub">${s.area} working area &middot; SKU ${s.sku}</span></span>
+          <span class="q-option-price">${money(s.price)}</span></label>`
+        )
+        .join('');
+      $('q-addons-step').hidden = machine.addOns.length === 0;
+      $('q-addons').innerHTML = machine.addOns
+        .map(
+          (a) => `<label class="q-option"><input type="checkbox" name="addon" value="${a.id}" ${addOnIds.has(a.id) ? 'checked' : ''}>
+          <span class="q-option-body"><span class="q-option-title">${a.name}</span>
+          <span class="q-option-sub">${a.note || ''}</span></span>
+          <span class="q-option-price">+${money(a.price)}</span></label>`
+        )
+        .join('');
+    }
+
+    function setVal(id: string, v: string) {
+      (document.getElementById(id) as HTMLInputElement).value = v;
+    }
+
+    function update() {
+      const chosen = machine.addOns.filter((a) => addOnIds.has(a.id));
+      const addTotal = chosen.reduce((t, a) => t + a.price, 0);
+      const subtotal = size.price + addTotal;
+      // Freight counts toward the total ONLY when it is a known number.
+      const freightKnown = dest.price !== null;
+      const freight = freightKnown ? (dest.price as number) : 0;
+      const total = subtotal + freight;
+      const taxText = dest.idaho ? data.taxIdaho : data.taxOther;
+      const totalLabel = freightKnown ? 'Total (before tax)' : 'Total (freight not included)';
+      const totalNote = freightKnown
+        ? 'Sales/use tax is not included.'
+        : 'Freight is quoted separately and is not in this total. ' +
+          (dest.idaho ? 'Idaho sales tax is calculated on your written quote.' : 'Sales/use tax is not included.');
+
+      $('q-machine-name').textContent = machine.name;
+      $('q-machine-meta').textContent = `${size.size} · ${size.area} working area`;
+      $('q-lines').innerHTML =
+        `<tr><td>${machine.name}, ${size.size}</td><td>${size.sku}</td><td class="num">${money(size.price)}</td></tr>` +
+        chosen.map((a) => `<tr><td>${a.name}</td><td>Option</td><td class="num">+${money(a.price)}</td></tr>`).join('') +
+        `<tr><td>Freight &amp; delivery: ${dest.label}</td><td>Freight</td><td class="num">${freightKnown ? money(freight) : 'Quoted separately'}</td></tr>` +
+        `<tr><td>Training: ${training.included}. Extra days ${money(training.extraDayPrice)} per day. ${training.scheduling}.</td><td>Training</td><td class="num">Included</td></tr>` +
+        `<tr><td>Sales tax: ${taxText}</td><td>Tax</td><td class="num">Not computed</td></tr>`;
+      $('q-total-label').textContent = totalLabel;
+      $('q-total').textContent = money(total);
+      $('q-total-note').textContent = totalNote;
+
+      document.querySelectorAll<HTMLElement>('[data-inc]').forEach((el) => {
+        el.hidden = el.dataset.inc !== machine.slug;
+      });
+
+      // URL carries the whole configuration
+      const q = new URLSearchParams({ machine: machine.slug, size: size.sku, dest: dest.id });
+      if (chosen.length) q.set('addons', chosen.map((a) => a.id).join(','));
+      history.replaceState(null, '', `?${q.toString()}`);
+      const url = `${location.origin}${location.pathname}?${q.toString()}`;
+
+      // hidden form fields so Dillon's notification has the full config
+      const addonText = chosen.map((a) => `${a.name} (+${money(a.price)})`).join('; ');
+      setVal('f-quote-url', url);
+      setVal('f-machine', machine.name);
+      setVal('f-machine-slug', machine.slug);
+      setVal('f-size', size.size);
+      setVal('f-sku', size.sku);
+      setVal('f-addons', addonText || 'None');
+      setVal('f-base', money(size.price));
+      setVal('f-addons-total', money(addTotal));
+      setVal('f-total', money(total));
+      setVal('f-dest', dest.label);
+      setVal('f-freight-zone', dest.id);
+      setVal('f-freight', freightKnown ? money(freight) : 'Quoted separately');
+      setVal('f-training', `${training.included} (included). Extra days ${money(training.extraDayPrice)} per day.`);
+      setVal('f-tax', taxText);
+      setVal('f-total-note', `${totalLabel}. ${totalNote}`);
+      setVal(
+        'f-summary',
+        `${machine.name}, ${size.size} (${size.sku}) ${money(size.price)}` +
+          (addonText ? ` + ${addonText}` : '') +
+          ` + freight: ${freightKnown ? money(freight) : 'quoted separately'}` +
+          ` = ${money(total)} (${totalLabel.toLowerCase()}) to ${dest.label}`
+      );
+
+      $('q-print-url').textContent = url;
+      $('q-print-date').textContent =
+        'Printed ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    machineRadios.forEach((r) => {
+      r.checked = r.value === machine.slug;
+      r.addEventListener('change', () => {
+        machine = catalog.find((m) => m.slug === r.value)!;
+        size = machine.sizes[0];
+        addOnIds = new Set();
+        renderOptions();
+        update();
+      });
+    });
+
+    const destRadios = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="dest"]'));
+    destRadios.forEach((r) => {
+      r.checked = r.value === dest.id;
+      r.addEventListener('change', () => {
+        dest = destinations.find((d) => d.id === r.value) || dest;
+        update();
+      });
+    });
+
+    $('q-sizes').addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      size = machine.sizes.find((s) => s.sku === t.value) || size;
+      update();
+    });
+    $('q-addons').addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.checked) addOnIds.add(t.value);
+      else addOnIds.delete(t.value);
+      update();
+    });
+
+    $('q-print').addEventListener('click', () => window.print());
+
+    // ---- Netlify Forms submit (AJAX, then confirmation) ----
+    const form = $('quote-form') as HTMLFormElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      update();
+      const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+      btn.disabled = true;
+      $('q-error').hidden = true;
+      try {
+        const body = new URLSearchParams(new FormData(form) as any).toString();
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.hidden = true;
+        const c = $('q-confirm');
+        c.hidden = false;
+        c.focus();
+        c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {
+        $('q-error').hidden = false;
+        btn.disabled = false;
+      }
+    });
+
+    renderOptions();
+    update();
+    // A real configuration is now set; only now can the request be submitted.
+    ($('q-submit') as HTMLButtonElement).disabled = false;
+  </script>
+</Layout>
+
+<style is:global>
+  .quote-section { padding: var(--section-pad); background: var(--light); }
+  .quote-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .q-step { border: 1px solid var(--border); background: var(--white); padding: 20px; margin: 0 0 20px; min-width: 0; }
+  .q-step[hidden] { display: none; }
+  .q-step legend { font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dark); padding: 0 8px; }
+  .q-num { display: inline-block; background: var(--accent); color: var(--white); width: 24px; height: 24px; line-height: 24px; text-align: center; margin-right: 6px; font-size: 0.85rem; }
+  .q-options { display: flex; flex-direction: column; gap: 10px; }
+  .q-option { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); padding: 12px 14px; cursor: pointer; background: var(--white); }
+  .q-option:has(input:checked) { border-color: var(--accent); background: var(--accent-light); }
+  .q-option input { accent-color: var(--accent); flex-shrink: 0; }
+  .q-option-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .q-option-title { font-weight: 700; color: var(--dark); }
+  .q-option-sub { font-size: 0.85rem; color: var(--text-muted); }
+  .q-option-price { font-family: var(--font-head); font-weight: 800; font-size: 1.1rem; color: var(--dark); white-space: nowrap; }
+
+  .quote-sheet { background: var(--white); border: 1px solid var(--border); padding: 28px; min-width: 0; }
+  .q-machine-name { font-family: var(--font-head); font-size: 1.8rem; font-weight: 800; color: var(--dark); margin: 4px 0 0; }
+  .q-machine-meta { color: var(--text-muted); margin: 4px 0 16px; }
+  .q-lines { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .q-lines th, .q-lines td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+  .q-lines thead th { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; color: var(--text-muted); }
+  .q-lines .num { text-align: right; white-space: nowrap; }
+  .q-total th, .q-total td { font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; color: var(--dark); border-bottom: 0; border-top: 2px solid var(--accent); }
+  .q-terms { margin: 16px 0; display: grid; gap: 8px; }
+  .q-terms div { display: flex; gap: 12px; }
+  .q-terms dt { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; font-size: 0.8rem; color: var(--text-muted); min-width: 90px; }
+  .q-terms dd { margin: 0; color: var(--text); }
+  .q-included h3 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1rem; color: var(--dark); margin: 18px 0 4px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+  .q-included h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 10px 0 4px; }
+  .q-included ul { margin: 0; padding-left: 18px; font-size: 0.88rem; line-height: 1.5; }
+  .q-inc-block[hidden] { display: none; }
+  .q-total-note { margin: 8px 0 0; }
+  .q-fine { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+  .q-actions { margin-top: 20px; }
+  .q-print-btn { color: var(--dark); border-color: var(--border); }
+  .print-only { display: none; }
+
+  .quote-request { margin-top: 48px; background: var(--white); border: 1px solid var(--border); padding: 32px; }
+  .q-honest { max-width: 70ch; margin: 0 0 20px; line-height: 1.6; }
+  .quote-form { max-width: 720px; }
+  .quote-form[hidden] { display: none; }
+  .q-error { color: var(--text); border-left: 3px solid var(--accent); padding-left: 10px; font-size: 0.9rem; }
+  .q-confirm { border-left: 4px solid var(--accent); background: var(--accent-light); padding: 20px 24px; max-width: 720px; }
+  .q-confirm[hidden] { display: none; }
+  .q-confirm h3 { font-family: var(--font-head); text-transform: uppercase; margin: 0 0 8px; color: var(--dark); }
+  .q-confirm:focus { outline: none; }
+
+  @media (max-width: 900px) {
+    .quote-grid { grid-template-columns: 1fr; }
+    .quote-request { padding: 20px; }
+  }
+
+  @media print {
+    .topbar, .navbar, .footer, .dwight-btn, .dwight-panel, .no-print, form, button { display: none !important; }
+    .print-only { display: block !important; }
+    body, .quote-section { background: var(--white) !important; }
+    .quote-section { padding: 0 !important; }
+    .quote-grid { display: block; }
+    .quote-sheet { border: 0; padding: 0; }
+    .quote-print-head { margin-bottom: 16px; border-bottom: 2px solid var(--dark); padding-bottom: 8px; }
+    .qp-brand { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; margin: 0; }
+    .quote-print-head p { margin: 2px 0; }
+    .qp-draft { font-size: 0.85rem; font-style: italic; }
+    .q-included ul { font-size: 0.8rem; }
+    .q-inc-sec { break-inside: avoid; }
+    .q-print-url { margin-top: 16px; font-size: 0.8rem; word-break: break-all; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>

@@ -1,5 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { productBySlug, minPrice, fmtPrice, LEAD_TIME } from '../lib/products.js';
+
+const baseCamp = productBySlug('base-camp')!;
+const ridgeP = productBySlug('ridge')!;
+const summitP = productBySlug('summit')!;
+const drillBank = summitP.addOns[0];
 
 const faqs = [
   {
@@ -31,9 +37,9 @@ const faqs = [
   {
     q: 'What is the difference between the Base Camp, Ridge ATC-8, and Summit NX-12?',
     a: `<ul>
-      <li><strong>Base Camp (from $18,400):</strong> Standard router with a 4 HP spindle, manual tool change, stepper motors, and a vacuum table with two 3 HP pumps. Great for signs, carving, engraving, and general cutting.</li>
-      <li><strong>Ridge ATC-8 (from $26,400):</strong> Our recommended machine. A 10 HP automatic-tool-change spindle with an 8-tool rack, servo motors, a 10 HP vacuum pump, pop-up stops, and an integrated PC and screen. Built for cabinet and sign shops running multi-tool jobs.</li>
-      <li><strong>Summit NX-12 (from $32,400):</strong> Production nesting with a 12 HP ATC spindle, a 12-tool rack that rides with the gantry, a 7.4 HP dust collector, and a bed-clearing vacuum system. Optional 9-spindle drill bank for +$3,000.</li>
+      <li><strong>Base Camp (from ${fmtPrice(minPrice(baseCamp))}):</strong> Standard router with a 4 HP spindle, manual tool change, stepper motors, and a vacuum table with two 3 HP pumps. Great for signs, carving, engraving, and general cutting.</li>
+      <li><strong>Ridge ATC-8 (from ${fmtPrice(minPrice(ridgeP))}):</strong> Our recommended machine. A 10 HP automatic-tool-change spindle with an 8-tool rack, servo motors, a 10 HP vacuum pump, pop-up stops, and an integrated PC and screen. Built for cabinet and sign shops running multi-tool jobs.</li>
+      <li><strong>Summit NX-12 (from ${fmtPrice(minPrice(summitP))}):</strong> Production nesting with a 12 HP ATC spindle, a 12-tool rack that rides with the gantry, a 7.4 HP dust collector, and a bed-clearing vacuum system. Optional 9-spindle drill bank for +${fmtPrice(drillBank.price)}.</li>
     </ul>
     All three come in 4x8, 5x10, and 6.5x10, run Centroid CNC12 with the Elevate AI Assistant, and are wired for your shop's power. <a href="/machines" style="color:var(--accent)">Compare them side by side →</a>`,
   },
@@ -43,7 +49,7 @@ const faqs = [
   },
   {
     q: 'How long does it take to receive a machine after ordering?',
-    a: `About 12 weeks from deposit for any machine in the lineup. Custom configurations can take longer — we'll give you a firm timeline with your quote and keep you updated throughout the build.`,
+    a: `${LEAD_TIME} for any machine in the lineup. Custom configurations can take longer — we'll give you a firm timeline with your quote and keep you updated throughout the build.`,
   },
   {
     q: 'Can I get a custom CNC machine built to my specifications?',

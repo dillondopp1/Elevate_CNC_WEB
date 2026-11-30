@@ -1,0 +1,139 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { COMPANY_ADDRESS as A } from '../lib/products.js';
+
+const updated = 'November 6, 2026';
+---
+
+<Layout title="Privacy Policy" description="How Elevate CNC collects, uses, and protects your information." currentPage="/privacy">
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <p class="page-hero-label">// Legal</p>
+      <h1 class="page-hero-title">Privacy Policy</h1>
+      <p class="page-hero-sub">Last updated {updated}.</p>
+    </div>
+  </div>
+
+  <section class="legal-section">
+    <div class="container legal-body">
+
+      <p>
+        Elevate CNC is a CNC machinery dealer based in Shelley, Idaho. This policy explains
+        what we collect when you use this website, where it goes, and how to get it removed.
+        We have tried to write it in plain English rather than legal filler.
+      </p>
+
+      <h2>What we collect</h2>
+
+      <h3>When you fill out a form</h3>
+      <p>Our contact, financing, and quote forms ask for different things:</p>
+      <ul>
+        <li><strong>Contact form:</strong> your name, email, phone, what you're interested in, and your message.</li>
+        <li><strong>Quote configurator:</strong> your name, email, phone, company, any notes, and the machine configuration you built.</li>
+        <li><strong>Financing application:</strong> your name, contact details, business name, company type, years in business, and <strong>annual revenue</strong>.</li>
+      </ul>
+      <p>
+        Form submissions are processed by Netlify, our hosting provider, and emailed to us.
+        We use them to respond to you, prepare a quote, or pass a financing request to a lender.
+      </p>
+
+      <h3>When you use the chat assistants</h3>
+      <p>
+        This site has two AI assistants: a sales assistant and a support assistant that answers
+        questions from the Centroid CNC12 manual. You should know what happens to what you type:
+      </p>
+      <ul>
+        <li>
+          <strong>Your messages are sent to Anthropic</strong>, the company that provides the AI model,
+          so it can generate a reply. Their handling is governed by their own privacy terms.
+        </li>
+        <li>
+          If you give the sales assistant your contact details, we create a contact and deal record
+          in <strong>HubSpot</strong>, our customer relationship system, so we can follow up. We
+          also save a note in HubSpot that contains what was said in the chat.
+        </li>
+        <li>
+          The support assistant is gated by a shared access password, and it also asks for your
+          machine serial number, which is collected alongside the password.
+        </li>
+      </ul>
+      <p>Please don't type anything into the chat you wouldn't want stored.</p>
+
+      <h3>Automatically</h3>
+      <p>
+        Our host, Netlify, records standard request information such as your IP address, browser
+        type, and which pages you requested. This is normal server logging and is used for security
+        and to keep the site running.
+      </p>
+
+      <h2>What we do with it</h2>
+      <ul>
+        <li>Reply to you, answer questions, and prepare quotes.</li>
+        <li>Pass financing applications to our lending partners, with your request.</li>
+        <li>Support machines we've sold.</li>
+        <li>Understand which pages are useful so we can improve the site.</li>
+      </ul>
+
+      <h2>What we don't do</h2>
+      <ul>
+        <li>We don't sell your personal information.</li>
+        <li>We don't rent or trade your contact details to advertisers or list brokers.</li>
+        <li>We don't use your financial information for anything other than the financing request you asked for.</li>
+      </ul>
+
+      <h2>Who else sees your information</h2>
+      <p>We share information only with companies that help us run the business:</p>
+      <ul>
+        <li><strong>Netlify</strong> — website hosting and form handling.</li>
+        <li><strong>Anthropic</strong> — the AI model behind both chat assistants.</li>
+        <li><strong>HubSpot</strong> — our customer relationship system.</li>
+        <li><strong>Lending partners</strong> — only when you submit a financing request. They are separate companies with their own privacy policies, and their decisions are their own.</li>
+      </ul>
+      <p>We may also disclose information if the law requires it.</p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        We keep enquiries and customer records for as long as we need them to support you and to
+        meet our tax and business record obligations. If you ask us to delete your information and
+        we aren't required to keep it, we will.
+      </p>
+
+      <h2>Getting your information removed</h2>
+      <p>
+        Email <a href="mailto:info@elevatecnc.com">info@elevatecnc.com</a> or call
+        <a href="tel:+12085571587">(208) 557-1587</a> and ask. Tell us what you'd like removed and
+        we'll take care of it. You can also ask us what we hold about you.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        This site sells industrial machinery and isn't directed at children. We don't knowingly
+        collect information from anyone under 18.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        If we change this policy we'll update the date at the top. Material changes to how we handle
+        your information will be noted on this page.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        {A.name}<br />
+        {A.street}<br />
+        {A.city}, {A.state} {A.zip}<br />
+        <a href="tel:+12085571587">(208) 557-1587</a><br />
+        <a href="mailto:info@elevatecnc.com">info@elevatecnc.com</a>
+      </p>
+
+      <p class="legal-note">
+        This policy describes our actual practices in general terms. It isn't legal advice, and it
+        hasn't been reviewed by an attorney. If you need it to satisfy a specific legal or
+        contractual requirement, have a lawyer review it first.
+      </p>
+
+    </div>
+  </section>
+
+</Layout>

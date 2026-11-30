@@ -1,0 +1,368 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PRODUCTS } from '../lib/products.js';
+
+// Default machine = the one flagged `recommended` in products.js (same rule as /quote).
+const defaultProduct = PRODUCTS.find((p) => p.recommended) || PRODUCTS[0];
+
+// Everything the client script needs, straight from products.js.
+const catalog = PRODUCTS.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  sizes: p.sizes.map((s) => ({ size: s.size, sku: s.sku, price: s.price })),
+}));
+---
+
+<Layout
+  title="Payback Calculator"
+  description="Work out whether an Elevate CNC machine pays for itself, using only your own numbers. We supply none of the figures."
+  currentPage="/roi"
+>
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <p class="page-hero-label">Payback calculator</p>
+      <h1 class="page-hero-title">Does It Pay For Itself?</h1>
+      <p class="page-hero-sub">Put in your own numbers. The page does the arithmetic and shows its working.</p>
+    </div>
+  </div>
+
+  <section class="roi-section">
+    <div class="container">
+
+      <div class="roi-disclosure" role="note">
+        <h2>Read this first</h2>
+        <p>
+          <strong>Every figure in the result comes from the numbers you type in.</strong>
+          Elevate CNC supplies none of them. We do not publish throughput, cycle times or earnings,
+          and nothing here says what a machine will produce or save in your shop.
+          The result is simple arithmetic on your inputs. It is <strong>not a guarantee of earnings or performance</strong>.
+          See our <a href="/terms">Terms</a>.
+        </p>
+      </div>
+
+      <div class="roi-grid">
+
+        <!-- LEFT: inputs -->
+        <form class="roi-inputs" id="roi-form" novalidate>
+          <fieldset class="roi-step">
+            <legend><span class="roi-num">1</span> Your figures</legend>
+            <p class="roi-fine">All fields start empty. Fill in what applies to you; leave the rest blank.</p>
+            <div class="form-group roi-mode">
+              <span class="roi-mode-q">How do you get these parts today?</span>
+              <label><input type="radio" name="roi-mode" value="outsource" checked /> I pay someone else to make them</label>
+              <label><input type="radio" name="roi-mode" value="inhouse" /> I make them in-house by hand</label>
+              <span class="roi-fine">
+                We count one or the other, never both. A part you outsource is not also costing
+                you bench time, and adding the two together would roughly double the saving.
+              </span>
+            </div>
+            <div class="roi-fields">
+              <div class="form-group">
+                <label for="roi-parts">Parts per week you make or outsource</label>
+                <input type="number" id="roi-parts" inputmode="decimal" min="0" step="any" placeholder="parts" />
+              </div>
+              <div class="form-group">
+                <label for="roi-outsource">What you pay to outsource, per part</label>
+                <input type="number" id="roi-outsource" inputmode="decimal" min="0" step="any" placeholder="$ per part" />
+              </div>
+              <div class="form-group">
+                <label for="roi-outsource-month">Or: total outsourcing spend per month</label>
+                <input type="number" id="roi-outsource-month" inputmode="decimal" min="0" step="any" placeholder="$ per month" />
+                <span class="roi-fine">If you fill this in, it is used instead of the per-part figure.</span>
+              </div>
+              <div class="form-group">
+                <label for="roi-rate">Your shop labour rate</label>
+                <input type="number" id="roi-rate" inputmode="decimal" min="0" step="any" placeholder="$ per hour" />
+              </div>
+              <div class="form-group">
+                <label for="roi-hours">Hours you spend per part doing it manually</label>
+                <input type="number" id="roi-hours" inputmode="decimal" min="0" step="any" placeholder="hours per part" />
+              </div>
+              <div class="form-group">
+                <label for="roi-running">Your own estimate of monthly cost to run a machine instead (optional)</label>
+                <input type="number" id="roi-running" inputmode="decimal" min="0" step="any" placeholder="$ per month" />
+                <span class="roi-fine">Operator time, tooling, power, maintenance, material. If blank it counts as $0, which flatters the result.</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="roi-step">
+            <legend><span class="roi-num">2</span> Machine to compare against</legend>
+            <div class="roi-fields">
+              <div class="form-group">
+                <label for="roi-machine">Machine</label>
+                <select id="roi-machine">
+                  {PRODUCTS.map((p) => (
+                    <option value={p.slug} selected={p.slug === defaultProduct.slug}>{p.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="roi-size">Table size</label>
+                <select id="roi-size"></select>
+              </div>
+            </div>
+          </fieldset>
+
+          <noscript><p class="roi-fine">This calculator needs JavaScript. Call (208) 557-1587 and we can talk it through.</p></noscript>
+        </form>
+
+        <!-- RIGHT: result -->
+        <aside class="roi-result" aria-live="polite">
+          <p class="section-label">Your result</p>
+
+          <div id="roi-empty" class="roi-empty">
+            <p>Enter your figures on the left. The result and the arithmetic behind it appear here.</p>
+            <p class="roi-fine" id="roi-empty-hint" hidden></p>
+          </div>
+
+          <div id="roi-output" hidden>
+            <dl class="roi-headline">
+              <div>
+                <dt>Monthly figure, from your inputs</dt>
+                <dd id="roi-gain">&mdash;</dd>
+              </div>
+              <div>
+                <dt>Simple payback</dt>
+                <dd id="roi-payback">&mdash;</dd>
+              </div>
+            </dl>
+            <p class="roi-note" id="roi-payback-note"></p>
+
+            <h3 class="roi-h3">The arithmetic</h3>
+            <ol class="roi-formula" id="roi-formula"></ol>
+            <p class="roi-fine" id="roi-skipped" hidden></p>
+          </div>
+
+          <div class="roi-disclosure roi-disclosure--inline" role="note">
+            <p>
+              Uses only the numbers you entered. Elevate CNC supplies none of them.
+              Not a guarantee of earnings or performance. Payback uses the machine price only;
+              freight, installation, taxes and financing costs are not included. See <a href="/terms">Terms</a>.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Soft next step -->
+      <div class="roi-next">
+        <p class="section-label">Next step</p>
+        <h2 class="section-title">Want a real number for your shop?</h2>
+        <div class="title-rule"></div>
+        <p class="roi-honest">
+          Build the quote for the machine you picked, or call and talk it through with Dillon.
+          Not sure what happens after you order? Read <a href="/what-to-expect">what to expect</a>.
+          Thinking about paying over time? See <a href="/financing">financing</a>.
+        </p>
+        <div class="roi-next-actions">
+          <a class="btn btn-primary" id="roi-quote-link" href={`/quote?machine=${defaultProduct.slug}`}>Build your quote</a>
+          <a class="btn btn-outline roi-phone-btn" href="tel:+12085571587">Call (208) 557-1587</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="roi-data" set:html={JSON.stringify({ catalog, defaultMachine: defaultProduct.slug })}></script>
+
+  <script>
+    type Size = { size: string; sku: string; price: number };
+    type Machine = { slug: string; name: string; sizes: Size[] };
+
+    const data = JSON.parse(document.getElementById('roi-data')!.textContent || '{}');
+    const catalog: Machine[] = data.catalog;
+    const money = (n: number) => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+    const fmtNum = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const $ = (id: string) => document.getElementById(id)!;
+    const WEEKS_TEXT = '52 ÷ 12 weeks per month';
+    const WEEKS_PER_MONTH = 52 / 12;
+
+    // A blank, negative or non-numeric field is "not entered" (null). Zero counts as entered.
+    function num(id: string): number | null {
+      const raw = (document.getElementById(id) as HTMLInputElement).value.trim();
+      if (raw === '') return null;
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+
+    // ---- state from URL (?machine=<slug>&size=<sku>) ----
+    const params = new URLSearchParams(location.search);
+    let machine: Machine =
+      catalog.find((m) => m.slug === params.get('machine')) ||
+      catalog.find((m) => m.slug === data.defaultMachine) ||
+      catalog[0];
+    let size: Size = machine.sizes.find((s) => s.sku === params.get('size')) || machine.sizes[0];
+
+    const machineSel = $('roi-machine') as HTMLSelectElement;
+    const sizeSel = $('roi-size') as HTMLSelectElement;
+
+    function renderSizes() {
+      sizeSel.innerHTML = machine.sizes
+        .map((s) => `<option value="${s.sku}" ${s.sku === size.sku ? 'selected' : ''}>${s.size} – ${money(s.price)}</option>`)
+        .join('');
+    }
+
+    function updateQuoteLink() {
+      ($('roi-quote-link') as HTMLAnchorElement).href = `/quote?machine=${machine.slug}&size=${size.sku}`;
+    }
+
+    function calc() {
+      const parts = num('roi-parts');
+      const perPart = num('roi-outsource');
+      const monthly = num('roi-outsource-month');
+      const rate = num('roi-rate');
+      const hours = num('roi-hours');
+      const running = num('roi-running');
+
+      const lines: string[] = [];
+      const skipped: string[] = [];
+      let total = 0;
+      let counted = 0;
+      const parts_: number[] = [];
+
+      const mode = (document.querySelector('input[name="roi-mode"]:checked') as HTMLInputElement | null)?.value || 'outsource';
+
+      // Outsourcing line -- only when that is how they get the parts today.
+      if (mode !== 'outsource') {
+        if (monthly !== null || perPart !== null) {
+          skipped.push('Outsourcing cost not counted: you said you make these parts in-house.');
+        }
+      } else if (monthly !== null) {
+        total += monthly;
+        parts_.push(monthly);
+        counted++;
+        lines.push(`Outsourcing: ${money(monthly)} per month, as you entered it`);
+        if (perPart !== null) skipped.push('The per-part outsourcing figure was not used because a monthly figure was entered.');
+      } else if (perPart !== null && parts !== null) {
+        const v = Math.round(perPart * parts * WEEKS_PER_MONTH);
+        total += v;
+        parts_.push(v);
+        counted++;
+        lines.push(`Outsourcing: ${money(perPart)} per part × ${fmtNum(parts)} parts per week × (${WEEKS_TEXT}) = ${money(v)} per month`);
+      } else if (perPart !== null) {
+        skipped.push('Outsourcing cost not counted: it also needs parts per week.');
+      }
+
+      // Own labour line -- only when they make the parts themselves today.
+      if (mode !== 'inhouse') {
+        if (rate !== null || hours !== null) {
+          skipped.push('Your labour was not counted: you said you outsource these parts today.');
+        }
+      } else if (rate !== null && hours !== null && parts !== null) {
+        const v = Math.round(rate * hours * parts * WEEKS_PER_MONTH);
+        total += v;
+        parts_.push(v);
+        counted++;
+        lines.push(`Your labour: ${money(rate)} per hour × ${fmtNum(hours)} hours per part × ${fmtNum(parts)} parts per week × (${WEEKS_TEXT}) = ${money(v)} per month`);
+      } else if (rate !== null || hours !== null) {
+        skipped.push('Labour not counted: it needs your rate, hours per part and parts per week.');
+      }
+
+      const hasBasis = counted > 0 && Number.isFinite(total);
+      $('roi-empty').hidden = hasBasis;
+      $('roi-output').hidden = !hasBasis;
+      updateQuoteLink();
+      const hint = $('roi-empty-hint');
+      hint.textContent = skipped.join(' ');
+      hint.hidden = skipped.length === 0;
+      if (!hasBasis) return;
+
+      if (running !== null) lines.push(`Less your own running cost: −${money(running)} per month`);
+      const gain = total - (running ?? 0);
+      if (running !== null || parts_.length > 1) {
+        const sum = parts_.map(money).join(' + ');
+        lines.push(`Monthly figure: ${sum}${running !== null ? ' − ' + money(running) : ''} = ${money(gain)} per month`);
+      }
+      $('roi-gain').textContent = money(gain) + ' / month';
+
+      // Payback only when the monthly figure is positive and finite.
+      const price = size.price;
+      let paybackText = '—';
+      let note = 'On these figures the monthly amount is zero or negative, so there is no payback to show.';
+      if (Number.isFinite(gain) && gain > 0 && Number.isFinite(price) && price > 0) {
+        const months = price / gain;
+        if (Number.isFinite(months)) {
+          const over = months > 1200;
+          paybackText = over ? 'Over 100 years' : months.toFixed(1) + ' months';
+          lines.push(
+            `Payback: ${money(price)} (${machine.name}, ${size.size}) ÷ ${money(gain)} per month = ${over ? 'over 1,200' : months.toFixed(1)} months`
+          );
+          note = 'Simple payback on machine price only. It ignores freight, installation, taxes, financing and any change in your volume.';
+        }
+      }
+      $('roi-payback').textContent = paybackText;
+      $('roi-payback-note').textContent = note;
+
+      $('roi-formula').innerHTML = lines.map((l) => `<li>${l}</li>`).join('');
+      const sk = $('roi-skipped');
+      sk.hidden = skipped.length === 0;
+      sk.textContent = skipped.join(' ');
+    }
+
+    machineSel.value = machine.slug;
+    machineSel.addEventListener('change', () => {
+      machine = catalog.find((m) => m.slug === machineSel.value) || machine;
+      size = machine.sizes[0];
+      renderSizes();
+      calc();
+    });
+    sizeSel.addEventListener('change', () => {
+      size = machine.sizes.find((s) => s.sku === sizeSel.value) || size;
+      calc();
+    });
+    $('roi-form').addEventListener('input', calc);
+    // Radios fire 'input' in modern browsers, but 'change' is the reliable one.
+    $('roi-form').addEventListener('change', calc);
+    $('roi-form').addEventListener('submit', (e) => e.preventDefault());
+
+    renderSizes();
+    calc();
+  </script>
+</Layout>
+
+<style is:global>
+  .roi-section { padding: var(--section-pad); background: var(--light); }
+  .roi-disclosure { border-left: 4px solid var(--accent); background: var(--accent-light); padding: 20px 24px; margin: 0 0 32px; }
+  .roi-disclosure h2 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1.1rem; color: var(--dark); margin: 0 0 8px; }
+  .roi-disclosure p { margin: 0; line-height: 1.6; color: var(--text); }
+  .roi-disclosure a { color: var(--accent); font-weight: 600; }
+  .roi-disclosure--inline { margin: 24px 0 0; padding: 14px 16px; }
+  .roi-disclosure--inline p { font-size: 0.88rem; }
+
+  .roi-step { border: 1px solid var(--border); background: var(--white); padding: 20px; margin: 0 0 20px; min-width: 0; }
+  .roi-step legend { font-family: var(--font-head); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dark); padding: 0 8px; }
+  .roi-num { display: inline-block; background: var(--accent); color: var(--white); width: 24px; height: 24px; line-height: 24px; text-align: center; margin-right: 6px; font-size: 0.85rem; }
+  .roi-fine { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0; }
+  .roi-honest { max-width: 70ch; margin: 0 0 20px; line-height: 1.6; }
+  .roi-honest a { color: var(--accent); font-weight: 600; }
+
+  .roi-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .roi-inputs { min-width: 0; }
+  .roi-fields { display: flex; flex-direction: column; gap: 16px; margin-top: 12px; }
+  .roi-result { background: var(--white); border: 1px solid var(--border); padding: 28px; min-width: 0; }
+  .roi-empty { color: var(--text-muted); line-height: 1.6; }
+  #roi-output[hidden], #roi-empty[hidden] { display: none; }
+  .roi-headline { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 8px; }
+  .roi-headline dt { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; font-size: 0.75rem; color: var(--text-muted); }
+  .roi-headline dd { margin: 4px 0 0; font-family: var(--font-head); font-weight: 800; font-size: 1.6rem; color: var(--dark); overflow-wrap: anywhere; }
+  .roi-note { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0 0 8px; }
+  .roi-h3 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 0.05em; font-size: 1rem; color: var(--dark); margin: 18px 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+  .roi-formula { margin: 0; padding-left: 20px; font-size: 0.9rem; line-height: 1.6; color: var(--text); }
+  .roi-formula li { margin-bottom: 8px; overflow-wrap: anywhere; }
+  .roi-formula li:last-child { font-weight: 700; color: var(--dark); }
+
+  .roi-next { margin-top: 48px; background: var(--white); border: 1px solid var(--border); padding: 32px; }
+  .roi-next-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .roi-phone-btn { color: var(--dark); border-color: var(--border); }
+
+  @media (max-width: 900px) {
+    .roi-grid { grid-template-columns: 1fr; }
+    .roi-next { padding: 20px; }
+  }
+  @media (max-width: 480px) {
+    .roi-headline { grid-template-columns: 1fr; }
+  }
+  .roi-mode { margin-bottom: 20px; }
+  .roi-mode-q { display: block; font-weight: 700; margin-bottom: 8px; }
+  .roi-mode label { display: block; margin-bottom: 6px; cursor: pointer; font-weight: 400; }
+  .roi-mode input { margin-right: 8px; }
+</style>

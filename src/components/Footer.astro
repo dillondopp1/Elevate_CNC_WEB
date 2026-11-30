@@ -1,4 +1,5 @@
 ---
+import { COMPANY_ADDRESS as A } from '../lib/products.js';
 const year = new Date().getFullYear();
 ---
 
@@ -35,7 +36,9 @@ const year = new Date().getFullYear();
         <li><a href="/machines/ridge">Ridge ATC-8</a></li>
         <li><a href="/machines/summit">Summit NX-12</a></li>
         <li><a href="/machines#custom">Custom Builds</a></li>
+        <li><a href="/quote">Build Your Quote</a></li>
         <li><a href="/financing">Financing</a></li>
+        <li><a href="/roi">Payback Calculator</a></li>
       </ul>
     </div>
 
@@ -45,6 +48,7 @@ const year = new Date().getFullYear();
       <ul class="footer-links">
         <li><a href="/">Home</a></li>
         <li><a href="/about">About</a></li>
+        <li><a href="/what-to-expect">What to Expect</a></li>
         <li><a href="/faq">FAQ</a></li>
         <li><a href="/support">Support</a></li>
         <li><a href="/#contact">Contact</a></li>
@@ -56,7 +60,9 @@ const year = new Date().getFullYear();
     <div class="footer-contact">
       <p class="footer-heading">Contact</p>
       <p>
-        📍 Shelley, ID<br />
+        📍 {A.name}<br />
+        {A.street}<br />
+        {A.city}, {A.state} {A.zip}<br />
         <a href="tel:+12085571587">📞 (208) 557-1587</a><br />
         <a href="mailto:info@elevatecnc.com">✉ info@elevatecnc.com</a>
       </p>
@@ -65,6 +71,9 @@ const year = new Date().getFullYear();
 
   <div class="footer-bottom">
     <span>© {year} Elevate CNC. All rights reserved.</span>
+    <span class="footer-legal-links">
+      <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+    </span>
     <span>Built by Elevate CNC | Shelley, ID</span>
   </div>
 </footer>

@@ -775,59 +775,24 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 48px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 .software-logos img {
-  height: 36px;
+  /* Vendor marks are mixed polarity with plates baked in, so each sits on a
+     light chip. Trying to recolour them left grey slabs on the dark strip. */
+  height: 30px;
+  max-width: 132px;
   width: auto;
-  opacity: 0.65;
-  filter: grayscale(100%) brightness(2);
-  transition: opacity 0.2s, filter 0.2s;
+  object-fit: contain;
+  background: #eef2f7;
+  padding: 11px 16px;
+  border-radius: 6px;
+  box-sizing: content-box;
+  opacity: 0.9;
+  transition: opacity 0.2s, transform 0.2s;
 }
-.software-logos img:hover { opacity: 1; filter: none; }
-
-/* ==========================================
-   TESTIMONIALS
-   ========================================== */
-.testimonials {
-  background: var(--light);
-  padding: var(--section-pad);
-}
-.testimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin-top: 48px;
-}
-.testimonial-card {
-  background: var(--white);
-  padding: 36px 28px;
-  border-top: 3px solid var(--accent);
-}
-.testimonial-stars {
-  color: var(--accent);
-  font-size: 1rem;
-  letter-spacing: 2px;
-  margin-bottom: 16px;
-}
-.testimonial-text {
-  font-size: 0.95rem;
-  color: var(--text);
-  line-height: 1.8;
-  margin-bottom: 24px;
-  font-style: italic;
-}
-.testimonial-author {
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 0.9rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dark);
-}
-
-@media (max-width: 800px) { .testimonials-grid { grid-template-columns: 1fr; } }
+.software-logos img:hover { opacity: 1; transform: translateY(-2px); }
 
 /* ==========================================
    CONTACT
@@ -1712,3 +1677,106 @@ a { color: inherit; text-decoration: none; }
 .lineup-fact { background: var(--light); border-left: 3px solid var(--accent); padding: 14px 16px; }
 .lineup-fact strong { display: block; font-family: var(--font-head); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; }
 .lineup-fact span { font-size: 0.9rem; color: var(--text); }
+
+/* ==========================================
+   LEGAL PAGES (privacy, terms)
+   ========================================== */
+.legal-section { padding: var(--section-pad) 24px; background: var(--white); }
+.legal-body { max-width: 760px; }
+.legal-body p,
+.legal-body li { color: var(--text-muted); line-height: 1.75; }
+.legal-body p { margin-bottom: 18px; }
+.legal-body h2 {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 40px 0 14px;
+  color: var(--dark);
+}
+.legal-body h3 {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  margin: 26px 0 10px;
+  color: var(--dark);
+}
+.legal-body ul { margin: 0 0 18px 22px; }
+.legal-body li { margin-bottom: 9px; }
+.legal-body a { color: var(--accent); }
+.legal-note {
+  margin-top: 44px;
+  padding: 18px 20px;
+  border-left: 3px solid var(--accent);
+  background: var(--light);
+  font-size: 0.9rem;
+}
+.footer-legal-links a { color: inherit; }
+.footer-legal-links a:hover { color: var(--accent); }
+
+/* Long button labels must not push the page wider than the viewport on phones.
+   The machine page's "Spec sheet — print or save as PDF" link overflowed at 375px. */
+@media (max-width: 480px) {
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    word-break: break-word;
+  }
+}
+
+/* Machine photo at the top of each pricing card. The product shots are studio
+   cutouts on white, so the slot stays white and the image is contained rather
+   than cropped — a cover-crop would lop the gantry off. */
+.pkg-photo {
+  margin: -8px -8px 22px;
+  background: var(--white);
+  border-bottom: 3px solid var(--accent);
+  aspect-ratio: 3 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pkg-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Per-size pricing inside each package card. Rows come from products.js, so
+   they cannot drift from the quote builder or the spec sheets. */
+.pkg-sizes {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0 4px;
+}
+.pkg-sizes td {
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  vertical-align: baseline;
+}
+.pkg-sizes tr:first-child td { border-top: none; }
+.pkg-size {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--dark);
+  white-space: nowrap;
+}
+.pkg-sku {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding-left: 10px !important;
+}
+.pkg-amt {
+  font-family: var(--font-head);
+  font-weight: 800;
+  color: var(--accent);
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .pkg-sku { display: none; }
+}

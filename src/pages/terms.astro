@@ -1,0 +1,175 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { LEAD_TIME, WARRANTY, FINANCING, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, SALE_TERMS, WARRANTY_WEAR_ITEMS, WARRANTY_EXCLUDED_CAUSES, COMPANY_ADDRESS as A } from '../lib/products.js';
+
+const updated = 'November 6, 2026';
+---
+
+<Layout title="Terms of Use" description="Terms for using the Elevate CNC website, pricing, quotes, and orders." currentPage="/terms">
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <p class="page-hero-label">// Legal</p>
+      <h1 class="page-hero-title">Terms of Use</h1>
+      <p class="page-hero-sub">Last updated {updated}.</p>
+    </div>
+  </div>
+
+  <section class="legal-section">
+    <div class="container legal-body">
+
+      <p>
+        These terms cover your use of the Elevate CNC website. They are not your purchase contract.
+        If you buy a machine, our full <strong>Terms and Conditions of Sale accompany every quote and
+        govern the sale</strong>, together with the written quote and invoice. They take priority over
+        anything on this site. The summary below is for convenience.
+      </p>
+
+      <h2>Pricing</h2>
+      <p>
+        We publish our prices because we think you deserve to see a real number before you call.
+        Published prices can change before you order. A price on a written quote is valid for
+        <strong>{PRICE_VALID_DAYS} days</strong>. Once the machine is paid in full, the price is fixed:
+        we do not increase it for later changes in tariffs, duties or freight.
+      </p>
+      <p>
+        Prices shown are for the machine and the options listed. Freight is quoted separately by
+        destination (see Delivery below), and taxes are not included.
+      </p>
+
+      <h2>Payment</h2>
+      <p>
+        {PAYMENT_TERMS}. There is no deposit. Payment may be made by you or by your leasing or
+        finance company.
+      </p>
+
+      <h2>Taxes</h2>
+      <p>
+        Prices exclude sales, use and similar taxes. Taxes are the purchaser's responsibility.
+        Idaho sales tax applies to machines delivered in Idaho and is calculated on your written quote.
+        We accept valid resale and exemption certificates.
+      </p>
+
+      <h2>Quotes</h2>
+      <p>
+        The quote builder on this site produces an estimate from published pricing. It is a starting
+        point, not a binding offer. We review each request personally and send you a written quote.
+        If something about your shop, size, or configuration changes the number, we'll tell you
+        before you commit, not after.
+      </p>
+
+      <h2>Lead time and cancellation</h2>
+      <p>
+        Our typical lead time is <strong>{LEAD_TIME.toLowerCase()}</strong>. Lead time runs from payment.
+        It is an estimate, not a guarantee. If your machine has not shipped within
+        <strong> {SALE_TERMS.cancelAfterDays} days of payment</strong>, you may cancel in writing and
+        receive a full refund.
+      </p>
+
+      <h2>Delivery, risk of loss and acceptance</h2>
+      <p>
+        Freight is priced by distance from Idaho:
+        {FREIGHT_ZONES.map((z, i) => <>{i > 0 ? '; ' : ' '}{z.label.toLowerCase()}, ${z.price.toLocaleString('en-US')}</>)}.
+        Freight to Idaho or to destinations outside the lower 48 is quoted separately.
+      </p>
+      <p>
+        Risk of loss passes to you on delivery to the ship-to address. Inspect the shipment at
+        delivery and note any visible damage on the delivery receipt. Freight damage must be reported
+        within <strong>{SALE_TERMS.freightDamageReportDays} days</strong>, and we file the carrier claim.
+        You are responsible for site preparation, including electrical service installed by a licensed
+        electrician, compressed air, a level floor, delivery access, and a forklift or other means to
+        unload. The machine is accepted on completion of training, or {SALE_TERMS.acceptanceDays} days
+        after delivery, unless you report a defect in writing. Training is included:
+        {TRAINING.included.charAt(0).toLowerCase() + TRAINING.included.slice(1)}. Extra days are
+        ${TRAINING.extraDayPrice.toLocaleString('en-US')} per day.
+      </p>
+
+      <h2>Warranty</h2>
+      <p>
+        Our machines carry a <strong>{WARRANTY.toLowerCase()}</strong> from delivery. It covers repair or
+        replacement parts at no charge, plus remote technical support. You install replacement parts with
+        our remote support; on-site service is billed at standard rates plus travel.
+      </p>
+      <p>
+        It does not cover damage from {WARRANTY_EXCLUDED_CAUSES.join(', ')}, or normal
+        wear items ({WARRANTY_WEAR_ITEMS.join(', ')}). <strong>Vacuum pumps are
+        excluded.</strong> If a pump fails, we supply a replacement at our cost from our supplier. Our full
+        Terms and Conditions of Sale list every exclusion.
+      </p>
+
+      <h2>Financing</h2>
+      <p>
+        {FINANCING}. We are not a lender. We pass your application to our partners, and approval,
+        rates, and terms are entirely their decision. Nothing on this site is an offer of credit or
+        a promise of approval, and we don't advertise rates.
+      </p>
+
+      <h2>The ROI calculator</h2>
+      <p>
+        Our return-on-investment calculator does arithmetic on numbers <em>you</em> enter. We do not
+        supply throughput figures, and the result is not a projection, a forecast, or any kind of
+        guarantee of what a machine will earn in your shop. Your actual results depend on your work,
+        your rates, your operators, and your market. Treat the output as a rough sanity check and
+        make your own business judgement.
+      </p>
+
+      <h2>Specifications</h2>
+      <p>
+        We work to keep specifications accurate, and we correct errors when we find them. Specs can
+        change as we improve the machines. If a particular specification matters to your decision,
+        ask us to confirm it in writing on your quote before you order.
+      </p>
+
+      <h2>The AI assistants</h2>
+      <p>
+        The sales and support assistants on this site are automated tools. They're genuinely useful,
+        but they can be wrong. Nothing either assistant says is a binding quote, a technical
+        certification, or a substitute for the machine's manual. For anything involving wiring,
+        electrical work, or safety, call us at <a href="tel:+12085571587">(208) 557-1587</a> and talk to a person.
+      </p>
+
+      <h2>Safe operation</h2>
+      <p>
+        CNC routers are industrial machines that can cause serious injury. You are responsible for
+        safe installation, correct electrical supply, guarding, dust management, training your
+        operators, and complying with workplace safety rules where you are. Follow the machine and
+        control manuals.
+      </p>
+
+      <h2>Using this site</h2>
+      <p>
+        You may browse, print, and share these pages for your own business purposes. Please don't
+        scrape the site, misuse the chat assistants, or copy our content and pass it off as your own.
+        Our names, logos, and page content belong to us.
+      </p>
+
+      <h2>Liability</h2>
+      <p>
+        This website is provided as is. We don't warrant that it will always be available or free of
+        errors. To the extent the law allows, we're not liable for indirect or consequential losses
+        arising from use of the website. Nothing here limits any rights you have under your purchase
+        contract, the warranty, or any law that cannot be set aside by agreement.
+      </p>
+
+      <h2>Governing law</h2>
+      <p>These terms and any sale are governed by the laws of the State of Idaho, USA. Venue is in Bonneville County, Idaho.</p>
+
+      <h2>Contact</h2>
+      <p>
+        {A.name}<br />
+        {A.street}<br />
+        {A.city}, {A.state} {A.zip}<br />
+        <a href="tel:+12085571587">(208) 557-1587</a><br />
+        <a href="mailto:info@elevatecnc.com">info@elevatecnc.com</a>
+      </p>
+
+      <p class="legal-note">
+        These terms are general and haven't been reviewed by an attorney. They aren't legal advice.
+        Have a lawyer review them before relying on them, especially the liability and warranty
+        sections.
+      </p>
+
+    </div>
+  </section>
+
+</Layout>

@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { chatCatalog } from '../../src/lib/products.js';
+import { chatCatalog, LEAD_TIME } from '../../src/lib/products.js';
 
 const HUBSPOT_BASE = 'https://api.hubapi.com';
 const MODEL = 'claude-sonnet-4-5';
@@ -192,7 +192,7 @@ Elevate CNC sells exactly three CNC routers, each in 4x8, 5x10 and 6.5x10. Use t
 - Elevate Ridge ATC-8 ($26,400-$33,400): RECOMMENDED for most shops. 10 HP ATC spindle, 8-tool automatic changer, servo motors, 10 HP vacuum pump, pop-up stops, integrated PC + screen. Cabinet and sign shops running multi-tool jobs.
 - Elevate Summit NX-12 ($32,400-$39,400): production nesting. 12 HP ATC spindle, 12-tool rack on the gantry, 7.4 HP dust collector, bed-clearing vacuum. Optional 9-spindle drill bank +$3,000 (shelf-pin/boring holes).
 - Anything outside these three (non-standard sizes or special configurations): we do custom builds — quote only, log the deal and say Dillon will follow up with pricing.
-Every machine: Centroid CNC12 control, Elevate AI Assistant (helps write programs and diagnoses the machine in real time), 12-month warranty, voltage customized to their shop, about 12 weeks from deposit to delivery.
+Every machine: Centroid CNC12 control, Elevate AI Assistant (helps write programs and diagnoses the machine in real time), 12-month warranty, voltage customized to their shop, lead time ${LEAD_TIME.toLowerCase()} (payment in full is due at order; there is no deposit).
 Financing is available through our lending partners. NEVER quote interest rates or monthly payments.
 
 ## Pipeline Stage IDs

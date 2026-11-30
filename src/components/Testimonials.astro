@@ -1,0 +1,51 @@
+---
+import { validTestimonials } from '../lib/proof.js';
+const items = validTestimonials();
+const attribution = (t) =>
+  [t.name, [t.shop, t.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+---
+{items.length > 0 && (
+  <section class="proof-section">
+    <div class="container">
+      <p class="section-label">Customer Words</p>
+      <h2 class="section-title">From Shops Running Our Machines</h2>
+      <div class="title-rule"></div>
+      <div class="proof-grid">
+        {items.map((t) => (
+          <figure class="proof-card">
+            <blockquote>{t.quote}</blockquote>
+            <figcaption>
+              {attribution(t) && <span class="proof-by">{attribution(t)}</span>}
+              {t.machine && <span class="proof-machine">{t.machine}</span>}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  <style is:inline>
+    .proof-section { padding: var(--section-pad); background: var(--light); }
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+    .proof-card {
+      margin: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      padding: 28px;
+    }
+    .proof-card blockquote {
+      margin: 0 0 20px;
+      color: var(--text);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .proof-card figcaption { display: flex; flex-direction: column; gap: 4px; }
+    .proof-by { font-weight: 700; color: var(--dark); }
+    .proof-machine { font-size: 0.85rem; color: var(--text-muted); }
+  </style>
+  </section>
+)}

@@ -1,14 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { PRODUCTS, fmtPrice, minPrice, productBySlug } from '../lib/products.js';
+import { COMPANY_STATS } from '../lib/proof.js';
+import Testimonials from '../components/Testimonials.astro';
+import InstallGallery from '../components/InstallGallery.astro';
 const ridge = productBySlug('ridge');
 
+// Local copies of the vendor marks (no CDN dependency). They are mixed
+// polarity with plates baked into the artwork, so the strip sets each one on a
+// light chip rather than trying to recolour them.
 const softwareLogos = [
-  { src: 'https://cdn.durable.co/blocks/16ZtjAyXRoj7A1rrXqVMs93rIG1LUStWaBINuGh186Qs1U3rCVwkhpVPtdrhJAa4.png', alt: 'Fusion 360' },
-  { src: 'https://cdn.durable.co/blocks/2djwOEoce7jz8tp2TyJLNFyppITdcTrL8UTNG3jraPrqzgdWXS5bESTBdoJ3cNvf.png', alt: 'VCarve Pro' },
-  { src: 'https://cdn.durable.co/blocks/6YRVX1So3Hgdzen2Eaexz8J5GOqE1Ce63EP3Z3vXtj25JFTBlfdyG8V0YXs6TWqZ.png', alt: 'SheetCAM' },
-  { src: 'https://cdn.durable.co/blocks/aRwZsJlvpbMR2sxpaAy4xuYg8Zg3pkMfbi4OjPI0juoEk1kFZXUFw4jv6KL9FH9P.png', alt: 'Centroid' },
-  { src: 'https://cdn.durable.co/blocks/2d5yCoiWIP3fyfbK0CyhQbLwNDdIgy9itFWY4s6wTVapf61Fv3W5NOTOh45bhqjf.png', alt: 'Mach4' },
+  { src: '/images/software/fusion360-src.png', alt: 'Autodesk Fusion 360' },
+  { src: '/images/software/vcarve-src.png',    alt: 'Vectric VCarve Pro' },
+  { src: '/images/software/sheetcam-src.png',  alt: 'SheetCam' },
+  { src: '/images/software/centroid-src.png',  alt: 'Centroid CNC12' },
+  { src: '/images/software/ruida-src.png',     alt: 'Ruida' },
 ];
 ---
 
@@ -31,7 +37,7 @@ const softwareLogos = [
       </p>
       <div class="hero-actions">
         <a href="#machines" class="btn btn-primary">Shop Machines</a>
-        <a href="#contact" class="btn btn-outline">Get a Quote</a>
+        <a href="/quote" class="btn btn-outline">Get a Quote</a>
       </div>
     </div>
   </section>
@@ -39,11 +45,15 @@ const softwareLogos = [
   <!-- ====== STATS / SOCIAL PROOF STRIP ====== -->
   <div class="stats-strip">
     <div class="stats-inner container">
-      <div class="stat-item">
-        <span class="stat-num">100+</span>
-        <span class="stat-label">Machines Sold</span>
-      </div>
-      <div class="stat-divider"></div>
+      {COMPANY_STATS.machinesSold !== null && COMPANY_STATS.machinesSold !== undefined && COMPANY_STATS.machinesSold !== '' && (
+        <>
+          <div class="stat-item">
+            <span class="stat-num">{COMPANY_STATS.machinesSold}</span>
+            <span class="stat-label">Machines Sold</span>
+          </div>
+          <div class="stat-divider"></div>
+        </>
+      )}
       <div class="stat-item">
         <span class="stat-num">3</span>
         <span class="stat-label">Machine Series</span>
@@ -52,11 +62,6 @@ const softwareLogos = [
       <div class="stat-item">
         <span class="stat-num">🇺🇸</span>
         <span class="stat-label">USA Sales &amp; Support</span>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-        <span class="stat-num">5★</span>
-        <span class="stat-label">Customer Rating</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-item">
@@ -131,7 +136,7 @@ const softwareLogos = [
             <div class="spec-item"><span class="spec-label">Price</span><span class="spec-val spec-price">From {fmtPrice(minPrice(ridge))}</span></div>
           </div>
           <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:32px;">
-            <a href="#contact" class="btn btn-primary">Get a Quote</a>
+            <a href="/quote?machine=ridge" class="btn btn-primary">Get a Quote</a>
             <a href="/machines/ridge" class="btn btn-dark">See Full Specs</a>
           </div>
         </div>
@@ -192,10 +197,25 @@ const softwareLogos = [
         {PRODUCTS.map(p => (
           <div class={`package-card${p.recommended ? ' popular' : ''}`}>
             {p.recommended && <div class="popular-badge">★ Recommended</div>}
+            {p.image && (
+              <div class="pkg-photo">
+                <img src={p.image} alt={`${p.name} CNC router`} loading="lazy" width="520" height="340" />
+              </div>
+            )}
             <p class="pkg-series">{p.name}</p>
             <h3 class="pkg-name">{p.tier}</h3>
             <div class="pkg-price"><span>$</span>{minPrice(p).toLocaleString('en-US')}</div>
-            <p class="pkg-per">4x8 price &nbsp;·&nbsp; 5x10 and 6.5x10 available</p>
+            <table class="pkg-sizes">
+              <tbody>
+                {p.sizes.map(s => (
+                  <tr>
+                    <td class="pkg-size">{s.size}</td>
+                    <td class="pkg-sku">{s.sku}</td>
+                    <td class="pkg-amt">{fmtPrice(s.price)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             <p class="pkg-desc">{p.bestFor}</p>
             <ul class="pkg-features">
               {p.highlights.slice(0, 4).map(h => <li>{h}</li>)}
@@ -222,7 +242,7 @@ const softwareLogos = [
             <tr><td>Best For</td>{PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}>{p.bestFor}</td>)}</tr>
             <tr>
               <td></td>
-              {PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}><a href="#contact" class={`btn ${p.recommended ? 'btn-primary' : 'btn-dark'}`} style="padding:10px 16px; font-size:0.8rem;">Quote</a></td>)}
+              {PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}><a href={`/quote?machine=${p.slug}`} class={`btn ${p.recommended ? 'btn-primary' : 'btn-dark'}`} style="padding:10px 16px; font-size:0.8rem;">Quote</a></td>)}
             </tr>
           </tbody>
         </table>
@@ -238,8 +258,9 @@ const softwareLogos = [
           <p class="financing-banner-eyebrow">Financing Available</p>
           <h3 class="financing-banner-title">Put Your Machine to Work Before It's Paid Off</h3>
           <p class="financing-banner-sub">
-            Equipment financing options available for qualified buyers. Your machine generates
-            revenue from day one — let it pay for itself.
+            Equipment financing options available for qualified buyers. Financing keeps your
+            capital free for materials, payroll and the next job. Run your own numbers on the
+            <a href="/roi" style="color:inherit; text-decoration:underline;">ROI page</a>.
           </p>
         </div>
         <a href="/financing" class="btn btn-primary" style="flex-shrink:0; white-space:nowrap;">Apply for Financing →</a>
@@ -287,41 +308,9 @@ const softwareLogos = [
     </div>
   </section>
 
-  <!-- ====== TESTIMONIALS ====== -->
-  <section class="testimonials">
-    <div class="container">
-      <p class="section-label">Customer Reviews</p>
-      <h2 class="section-title">Real Shops, Real Results</h2>
-      <div class="title-rule"></div>
-      <div class="testimonials-grid">
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">
-            "Great product and amazing customer service! Dillon is very helpful
-            and always willing to answer my questions."
-          </p>
-          <p class="testimonial-author">— Jake</p>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">
-            "I run an Etsy store selling custom decor, and purchasing a CNC router
-            from Elevate CNC has been a game changer. The precision and support from
-            Dillon have helped me take my business to the next level."
-          </p>
-          <p class="testimonial-author">— Lily</p>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">
-            "Seamless process from sales to delivery, installation and support!!!
-            Thank you so much, I'll buy from you again for sure!!!"
-          </p>
-          <p class="testimonial-author">— Nicolas</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <InstallGallery />
+  <Testimonials />
+
 
   <!-- ====== WHY ELEVATE CNC ====== -->
   <section class="about-strip">
