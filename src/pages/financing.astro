@@ -28,7 +28,7 @@ import { PRODUCTS, fmtPrice, minPrice } from '../lib/products.js';
           <p>
             Financing lets you put a machine on the floor without tying up the capital
             your shop needs for materials, payroll and the next job. Whether the machine
-            earns back its payment depends on your work and your rates — our
+            earns back its payment depends on your work and your rates. Our
             <a href="/roi">ROI calculator</a> lets you run that math on your own numbers.
           </p>
           <p>
@@ -76,7 +76,7 @@ import { PRODUCTS, fmtPrice, minPrice } from '../lib/products.js';
           <div style="background: var(--light); padding: 28px; margin-top: 8px; border-left: 3px solid var(--accent);">
             <p style="font-family: var(--font-head); font-weight: 700; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 0.08em; margin-bottom: 12px;">Machine Packages</p>
             <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.8;">
-              {PRODUCTS.map(p => <>{p.name} — from <strong>{fmtPrice(minPrice(p))}</strong><br /></>)}
+              {PRODUCTS.map(p => <>{p.name}: from <strong>{fmtPrice(minPrice(p))}</strong><br /></>)}
               <a href="/machines" style="color: var(--accent); font-weight: 600;">Compare all machines →</a>
             </p>
           </div>
