@@ -6,12 +6,15 @@ import Testimonials from '../components/Testimonials.astro';
 import InstallGallery from '../components/InstallGallery.astro';
 const ridge = productBySlug('ridge');
 
+// Local copies of the vendor marks (no CDN dependency). They are mixed
+// polarity with plates baked into the artwork, so the strip sets each one on a
+// light chip rather than trying to recolour them.
 const softwareLogos = [
-  { src: 'https://cdn.durable.co/blocks/16ZtjAyXRoj7A1rrXqVMs93rIG1LUStWaBINuGh186Qs1U3rCVwkhpVPtdrhJAa4.png', alt: 'Fusion 360' },
-  { src: 'https://cdn.durable.co/blocks/2djwOEoce7jz8tp2TyJLNFyppITdcTrL8UTNG3jraPrqzgdWXS5bESTBdoJ3cNvf.png', alt: 'VCarve Pro' },
-  { src: 'https://cdn.durable.co/blocks/6YRVX1So3Hgdzen2Eaexz8J5GOqE1Ce63EP3Z3vXtj25JFTBlfdyG8V0YXs6TWqZ.png', alt: 'SheetCAM' },
-  { src: 'https://cdn.durable.co/blocks/aRwZsJlvpbMR2sxpaAy4xuYg8Zg3pkMfbi4OjPI0juoEk1kFZXUFw4jv6KL9FH9P.png', alt: 'Centroid' },
-  { src: 'https://cdn.durable.co/blocks/2d5yCoiWIP3fyfbK0CyhQbLwNDdIgy9itFWY4s6wTVapf61Fv3W5NOTOh45bhqjf.png', alt: 'Mach4' },
+  { src: '/images/software/fusion360-src.png', alt: 'Autodesk Fusion 360' },
+  { src: '/images/software/vcarve-src.png',    alt: 'Vectric VCarve Pro' },
+  { src: '/images/software/sheetcam-src.png',  alt: 'SheetCam' },
+  { src: '/images/software/centroid-src.png',  alt: 'Centroid CNC12' },
+  { src: '/images/software/ruida-src.png',     alt: 'Ruida' },
 ];
 ---
 
@@ -194,10 +197,25 @@ const softwareLogos = [
         {PRODUCTS.map(p => (
           <div class={`package-card${p.recommended ? ' popular' : ''}`}>
             {p.recommended && <div class="popular-badge">★ Recommended</div>}
+            {p.image && (
+              <div class="pkg-photo">
+                <img src={p.image} alt={`${p.name} CNC router`} loading="lazy" width="520" height="340" />
+              </div>
+            )}
             <p class="pkg-series">{p.name}</p>
             <h3 class="pkg-name">{p.tier}</h3>
             <div class="pkg-price"><span>$</span>{minPrice(p).toLocaleString('en-US')}</div>
-            <p class="pkg-per">4x8 price &nbsp;·&nbsp; 5x10 and 6.5x10 available</p>
+            <table class="pkg-sizes">
+              <tbody>
+                {p.sizes.map(s => (
+                  <tr>
+                    <td class="pkg-size">{s.size}</td>
+                    <td class="pkg-sku">{s.sku}</td>
+                    <td class="pkg-amt">{fmtPrice(s.price)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             <p class="pkg-desc">{p.bestFor}</p>
             <ul class="pkg-features">
               {p.highlights.slice(0, 4).map(h => <li>{h}</li>)}

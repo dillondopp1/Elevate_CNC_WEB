@@ -775,17 +775,24 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 48px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 .software-logos img {
-  height: 36px;
+  /* Vendor marks are mixed polarity with plates baked in, so each sits on a
+     light chip. Trying to recolour them left grey slabs on the dark strip. */
+  height: 30px;
+  max-width: 132px;
   width: auto;
-  opacity: 0.65;
-  filter: grayscale(100%) brightness(2);
-  transition: opacity 0.2s, filter 0.2s;
+  object-fit: contain;
+  background: #eef2f7;
+  padding: 11px 16px;
+  border-radius: 6px;
+  box-sizing: content-box;
+  opacity: 0.9;
+  transition: opacity 0.2s, transform 0.2s;
 }
-.software-logos img:hover { opacity: 1; filter: none; }
+.software-logos img:hover { opacity: 1; transform: translateY(-2px); }
 
 /* ==========================================
    CONTACT
@@ -1715,4 +1722,61 @@ a { color: inherit; text-decoration: none; }
     text-align: center;
     word-break: break-word;
   }
+}
+
+/* Machine photo at the top of each pricing card. The product shots are studio
+   cutouts on white, so the slot stays white and the image is contained rather
+   than cropped — a cover-crop would lop the gantry off. */
+.pkg-photo {
+  margin: -8px -8px 22px;
+  background: var(--white);
+  border-bottom: 3px solid var(--accent);
+  aspect-ratio: 3 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pkg-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Per-size pricing inside each package card. Rows come from products.js, so
+   they cannot drift from the quote builder or the spec sheets. */
+.pkg-sizes {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0 4px;
+}
+.pkg-sizes td {
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  vertical-align: baseline;
+}
+.pkg-sizes tr:first-child td { border-top: none; }
+.pkg-size {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--dark);
+  white-space: nowrap;
+}
+.pkg-sku {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding-left: 10px !important;
+}
+.pkg-amt {
+  font-family: var(--font-head);
+  font-weight: 800;
+  color: var(--accent);
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .pkg-sku { display: none; }
 }
