@@ -1,0 +1,109 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { PRODUCTS, productBySlug, fmtPrice, minPrice } from '../../lib/products.js';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map(post => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+type Props = { post: CollectionEntry<'blog'> };
+const { post } = Astro.props;
+const { Content } = await post.render();
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+// Machines this post should push, falling back to the full lineup.
+const picks = (post.data.related.length
+  ? post.data.related.map(s => productBySlug(s)).filter(Boolean)
+  : PRODUCTS) as typeof PRODUCTS;
+
+const all = (await getCollection('blog', ({ data }) => !data.draft))
+  .filter(p => p.slug !== post.slug)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const site = 'https://elevatecnc.netlify.app';
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: (post.data.updated ?? post.data.date).toISOString(),
+  author: { '@type': 'Person', name: post.data.author },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Elevate CNC',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '154 E Center St',
+      addressLocality: 'Shelley',
+      addressRegion: 'ID',
+      postalCode: '83274',
+      addressCountry: 'US',
+    },
+  },
+  mainEntityOfPage: `${site}/blog/${post.slug}`,
+  ...(post.data.image ? { image: `${site}${post.data.image}` } : {}),
+};
+---
+
+<Layout title={post.data.title} description={post.data.description} currentPage="/blog">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+  <div class="page-hero">
+    <div class="page-hero-inner">
+      <p class="page-hero-label">// Guide</p>
+      <h1 class="page-hero-title">{post.data.title}</h1>
+      <p class="page-hero-sub">
+        {fmt(post.data.date)}
+        {post.data.updated && <span> &nbsp;·&nbsp; updated {fmt(post.data.updated)}</span>}
+      </p>
+    </div>
+  </div>
+
+  <section style="padding: var(--section-pad) 24px; background: var(--white);">
+    <div class="container post-wrap">
+      <article class="post-body">
+        <Content />
+      </article>
+
+      <aside class="post-aside">
+        <p class="post-aside-title">Machines in this guide</p>
+        {picks.map(p => (
+          <a href={`/machines/${p.slug}`} class="post-machine">
+            {p.image && <img src={p.image} alt={p.name} loading="lazy" />}
+            <span class="post-machine-name">{p.name}</span>
+            <span class="post-machine-price">from {fmtPrice(minPrice(p))}</span>
+          </a>
+        ))}
+        <a href="/quote" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:14px;">Build Your Quote</a>
+        <p class="post-aside-call">
+          Rather talk it through? <a href="tel:+12085571587">(208) 557-1587</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  {all.length > 0 && (
+    <section style="padding: 0 24px var(--section-pad); background: var(--white);">
+      <div class="container">
+        <p class="section-label">Keep reading</p>
+        <div class="blog-grid">
+          {all.map(p => (
+            <a href={`/blog/${p.slug}`} class="blog-card">
+              <div class="blog-card-body">
+                <h2 class="blog-card-title">{p.data.title}</h2>
+                <p class="blog-card-desc">{p.data.description}</p>
+                <span class="blog-card-more">Read it →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Layout>
