@@ -19,7 +19,7 @@ volume or difficulty figure attached — treat the ordering as judgement, not da
 
 - [x] how much does a cnc router cost
 - [x] best cnc machine for small cabinet shop
-- [ ] cnc router vs cnc mill
+- [x] cnc router vs cnc mill
 - [ ] 4x8 cnc router with vacuum table
 - [ ] atc cnc router (automatic tool changer: worth it?)
 - [ ] cnc router for aluminum
