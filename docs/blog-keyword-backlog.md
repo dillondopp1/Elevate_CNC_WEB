@@ -22,7 +22,7 @@ volume or difficulty figure attached — treat the ordering as judgement, not da
 - [x] cnc router vs cnc mill
 - [x] 4x8 cnc router with vacuum table
 - [x] atc cnc router (automatic tool changer: worth it?)
-- [ ] cnc router for aluminum
+- [x] cnc router for aluminum
 - [ ] cnc router vs laser cutter
 - [ ] what size cnc router do i need
 - [ ] cnc router for signs
