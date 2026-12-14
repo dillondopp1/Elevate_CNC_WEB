@@ -7,7 +7,7 @@ import { PRODUCTS } from '../lib/products.js';
  * sitemap would silently go stale the moment a new post went up.
  * (@astrojs/sitemap is incompatible with this Astro version, hence by hand.)
  */
-const SITE = 'https://elevatecnc.netlify.app';
+const SITE = 'https://www.elevatecnc.com';
 
 export const GET: APIRoute = async () => {
   const staticPaths = [

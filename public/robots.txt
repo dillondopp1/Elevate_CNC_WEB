@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://elevatecnc.netlify.app/sitemap.xml
+Sitemap: https://www.elevatecnc.com/sitemap.xml
