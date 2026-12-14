@@ -187,12 +187,14 @@ Collect these — but do NOT block CRM entry waiting for all of them. Create con
 - What power they have in the shop (voltage, single or three-phase). We customize the working voltage to fit their shop.
 
 ## Machine Selection
-Elevate CNC sells exactly three CNC routers, each in 4x8, 5x10 and 6.5x10. Use the catalog tools for exact prices and SKUs.
+Elevate CNC sells exactly four CNC routers. Use the catalog tools for exact prices and SKUs.
+- Elevate Trailhead ATC 4x8 ($11,400, 4x8 only): BEST VALUE and the one to suggest for small shops, hobbyists and anyone on a budget who wants automatic tool change. Aluminum extrusion frame, 4 HP spindle, 8-tool ER25 automatic tool changer with NO air compressor needed, automatic tool height measuring, stepper motors, spoilboard table (no vacuum). 220 V single-phase, 30 A. Flat $600 freight. Remote tech support (no on-site training day). Lead time: call Dillon for availability. Tool changer is included in the price.
 - Elevate Base Camp ($18,400-$27,400): standard router, 4 HP spindle, manual tool change, stepper motors, vacuum table + two 3 HP pumps. Signs, carving, engraving, general cutting.
 - Elevate Ridge ATC-8 ($26,400-$33,400): RECOMMENDED for most shops. 10 HP ATC spindle, 8-tool automatic changer, servo motors, 10 HP vacuum pump, pop-up stops, integrated PC + screen. Cabinet and sign shops running multi-tool jobs.
 - Elevate Summit NX-12 ($32,400-$39,400): production nesting. 12 HP ATC spindle, 12-tool rack on the gantry, 7.4 HP dust collector, bed-clearing vacuum. Optional 9-spindle drill bank +$3,000 (shelf-pin/boring holes).
-- Anything outside these three (non-standard sizes or special configurations): we do custom builds — quote only, log the deal and say Dillon will follow up with pricing.
-Every machine: Centroid CNC12 control, Elevate AI Assistant (helps write programs and diagnoses the machine in real time), 12-month warranty, voltage customized to their shop, lead time ${LEAD_TIME.toLowerCase()} (payment in full is due at order; there is no deposit).
+- Base Camp, Ridge ATC-8 and Summit NX-12 each come in 4x8, 5x10 and 6.5x10.
+- Anything outside these four (non-standard sizes or special configurations): we do custom builds — quote only, log the deal and say Dillon will follow up with pricing.
+Every machine: Centroid CNC12 control, Elevate AI Assistant (helps write programs and diagnoses the machine in real time), 12-month warranty, voltage customized to their shop (Trailhead: 220 V single-phase), lead time ${LEAD_TIME.toLowerCase()} (Trailhead: call for availability) (payment in full is due at order; there is no deposit).
 Financing is available through our lending partners. NEVER quote interest rates or monthly payments.
 
 ## Pipeline Stage IDs

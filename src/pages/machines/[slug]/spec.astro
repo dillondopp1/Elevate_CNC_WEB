@@ -1,6 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import { PRODUCTS, fmtPrice, LEAD_TIME, WARRANTY, FINANCING } from '../../../lib/products.js';
+import { PRODUCTS, fmtPrice, leadTimeOf, WARRANTY, FINANCING } from '../../../lib/products.js';
 
 export function getStaticPaths() {
   return PRODUCTS.map(p => ({ params: { slug: p.slug }, props: { p } }));
@@ -62,7 +62,8 @@ const builtOn = new Date().toLocaleDateString('en-US', { year: 'numeric', month:
         )}
 
         <dl class="sheet-terms">
-          <div><dt>Lead time</dt><dd>{LEAD_TIME}</dd></div>
+          <div><dt>Lead time</dt><dd>{leadTimeOf(p)}</dd></div>
+          {p.freightFlat && <div><dt>Freight</dt><dd>Flat {fmtPrice(p.freightFlat)}</dd></div>}
           <div><dt>Warranty</dt><dd>{WARRANTY}</dd></div>
           <div><dt>Financing</dt><dd>{FINANCING}</dd></div>
         </dl>

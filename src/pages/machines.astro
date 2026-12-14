@@ -13,7 +13,7 @@ import RouterComparison from '../components/RouterComparison.astro';
     <div class="page-hero-inner">
       <p class="page-hero-label">// The Elevate CNC Lineup</p>
       <h1 class="page-hero-title">Choose Your Elevate CNC</h1>
-      <p class="page-hero-sub">Three CNC routers, three table sizes, real prices. Every one runs Centroid CNC12 with the Elevate AI Assistant.</p>
+      <p class="page-hero-sub">Four CNC routers with real prices, from the $11,400 Trailhead ATC to production nesting. Every one runs Centroid CNC12 with the Elevate AI Assistant.</p>
     </div>
   </div>
 
@@ -25,7 +25,7 @@ import RouterComparison from '../components/RouterComparison.astro';
       <p class="section-label">CNC Routers</p>
       <h2 class="section-title">Pick the Machine That Fits Your Work</h2>
       <div class="title-rule"></div>
-      <p class="section-sub">Start with a standard vacuum-table router, step up to an 8-tool automatic tool changer, or go full production nesting.</p>
+      <p class="section-sub">Get automatic tool change for $11,400 with the Trailhead ATC, step up to heavy steel machines with vacuum tables, or go full production nesting.</p>
 
       <div class="machine-grid">
         {PRODUCTS.map(p => <MachineCard product={p} />)}
@@ -33,8 +33,8 @@ import RouterComparison from '../components/RouterComparison.astro';
 
       <div class="lineup-facts">
         <div class="lineup-fact"><strong>Elevate AI Assistant</strong><span>On every machine: helps write programs and diagnoses the machine in real time.</span></div>
-        <div class="lineup-fact"><strong>Built for your power</strong><span>We customize the working voltage to fit your shop.</span></div>
-        <div class="lineup-fact"><strong>Lead time</strong><span>{LEAD_TIME}.</span></div>
+        <div class="lineup-fact"><strong>Built for your power</strong><span>We customize the working voltage to fit your shop (Trailhead ATC runs on 220 V single-phase).</span></div>
+        <div class="lineup-fact"><strong>Lead time</strong><span>{LEAD_TIME}. Trailhead ATC: call for availability.</span></div>
         <div class="lineup-fact"><strong>Financing</strong><span>{FINANCING}. <a href="/financing" style="color:var(--accent)">Apply →</a></span></div>
       </div>
 

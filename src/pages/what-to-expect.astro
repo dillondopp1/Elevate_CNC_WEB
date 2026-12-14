@@ -159,6 +159,7 @@ const siteRows = PRODUCTS.map((p) => ({
           <div class="wte-body">
             <h2>Lead time</h2>
             <p class="wte-big">{LEAD_TIME}.</p>
+            <p><strong>Trailhead ATC:</strong> call for availability.</p>
             <p>
               Lead time runs from payment. That is an estimate, not a guarantee. Supplier delays,
               freight and customs can move it, and custom configurations can take longer.
@@ -183,6 +184,7 @@ const siteRows = PRODUCTS.map((p) => ({
             <ul class="wte-list">
               {FREIGHT_ZONES.map((z) => <li><strong>{z.label}:</strong> {fmtPrice(z.price)}</li>)}
               <li><strong>Idaho, or outside the lower 48:</strong> quoted separately.</li>
+              <li><strong>Trailhead ATC:</strong> flat $600 freight.</li>
             </ul>
             <ul class="wte-list wte-list-gap">
               <li><strong>Risk of loss:</strong> passes to you on delivery to the ship-to address.</li>
@@ -201,6 +203,7 @@ const siteRows = PRODUCTS.map((p) => ({
             <h2>Training and acceptance</h2>
             <p>
               {TRAINING.included}. It is included in the machine price.
+              The Trailhead ATC comes with remote tech support instead of an on-site training day.
             </p>
             <ul class="wte-list">
               <li><strong>Scheduling:</strong> {TRAINING.scheduling.toLowerCase()}.</li>

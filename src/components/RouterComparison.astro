@@ -5,6 +5,8 @@
  * null renders as an em-dash meaning "not included on this model".
  */
 import { PRODUCTS, COMPARE_ROWS, fmtPrice } from '../lib/products.js';
+// Every table size any machine is sold in, in first-seen order (largest lineup first).
+const SIZE_LABELS = [...new Set([...PRODUCTS].sort((a, b) => b.sizes.length - a.sizes.length).flatMap(p => p.sizes.map((s: any) => s.size)))];
 
 const cell = (p: any, row: string) => p.compare?.[row] || '—';
 ---
@@ -21,10 +23,10 @@ const cell = (p: any, row: string) => p.compare?.[row] || '—';
       </tr>
     </thead>
     <tbody>
-      {PRODUCTS[0].sizes.map((_, i) => (
+      {SIZE_LABELS.map((label) => (
         <tr>
-          <th scope="row" class="comp-row-label">{PRODUCTS[0].sizes[i].size}</th>
-          {PRODUCTS.map(p => <td class={p.recommended ? 'popular-col' : ''}>{fmtPrice(p.sizes[i].price)}</td>)}
+          <th scope="row" class="comp-row-label">{label}</th>
+          {PRODUCTS.map(p => { const s = p.sizes.find((x: any) => x.size === label); return <td class={p.recommended ? 'popular-col' : ''}>{s ? fmtPrice(s.price) : '—'}</td>; })}
         </tr>
       ))}
       {COMPARE_ROWS.map(row => (
@@ -44,7 +46,7 @@ const cell = (p: any, row: string) => p.compare?.[row] || '—';
       <tr>
         <th scope="row" class="comp-row-label">Every machine</th>
         {PRODUCTS.map(p => (
-          <td class={p.recommended ? 'popular-col' : ''}>Elevate AI Assistant · 12-month warranty · voltage built for your shop</td>
+          <td class={p.recommended ? 'popular-col' : ''}>Elevate AI Assistant · 12-month warranty · {p.voltage ? p.voltage : 'voltage built for your shop'}</td>
         ))}
       </tr>
     </tbody>

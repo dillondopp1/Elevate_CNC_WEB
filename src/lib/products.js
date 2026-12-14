@@ -63,6 +63,86 @@ export const AI_ASSISTANT =
 
 export const PRODUCTS = [
   {
+    slug: 'trailhead',
+    line: 'TRAILHEAD',
+    name: 'Elevate Trailhead ATC',
+    shortName: 'Trailhead ATC',
+    tier: 'Compact ATC Router',
+    badge: 'BEST VALUE',
+    cls: 'badge-entry',
+    flag: 'New · Best Value',
+    image: '/images/machines/trailhead.jpg',
+    video: '/videos/trailhead-tool-change.mp4',
+    tagline: '4x8 CNC Router with 8-Tool Automatic Tool Change',
+    intro:
+      'A full 4x8 router with an 8-tool ER25 automatic tool changer that needs no air compressor, automatic tool height measuring and Centroid CNC12 control. Assembled by our shop. One price, tool changer included.',
+    bestFor: 'Small shops and serious hobbyists who want automatic tool change without a production-machine price.',
+    // Owner-set 2026-12-14: lead time is "call for availability", flat $600 freight,
+    // remote tech support (no on-site training day), 220 V single-phase.
+    leadTime: 'Call for availability',
+    freightFlat: 600,
+    support: 'Remote tech support included',
+    voltage: '220 V single-phase, 30 A breaker',
+    highlights: [
+      '8-tool ER25 automatic tool changer, no air compressor needed',
+      'Automatic tool height measuring',
+      '4 HP spindle [3 kW]',
+      'Rigid aluminum extrusion frame, linear rails on all axes',
+      'Rack & pinion X/Y · ball screw Z',
+      'Centroid CNC12 control + Elevate AI Assistant',
+    ],
+    keySpecs: [
+      { label: 'Spindle', value: '4 HP [3 kW]' },
+      { label: 'Tool Change', value: 'Automatic, 8 tools' },
+      { label: 'Air Needed', value: 'None' },
+      { label: 'Control', value: 'Centroid CNC12' },
+    ],
+    sizes: [
+      { size: '4 ft x 8 ft', sku: 'ECN-TRAIL-ATC8-48', price: 11400, area: '49.5 x 98.75 in' },
+    ],
+    addOns: [],
+    specs: [
+      { heading: 'Spindle & Tooling', items: [
+        '4 HP spindle [3 kW]',
+        'ER25 automatic tool change unit, 8 tool bays',
+        'Non-pneumatic tool changer: no air compressor needed',
+        'Automatic tool height measuring',
+        'ER25 collet system',
+      ] },
+      { heading: 'Motion', items: [
+        'Rigid aluminum extrusion frame + gantry',
+        'Precision linear rails, all axes',
+        'Rack & pinion X/Y, precision ball screw Z',
+        'High-torque stepper motors + digital drivers',
+        'Up to 500 in/min rapid · up to 250 in/min cutting',
+        '8 in Z travel [203 mm], minus spoilboard',
+      ] },
+      { heading: 'Size', items: [
+        '49.5 x 98.75 in working area [1260 x 2508 mm]',
+        'Footprint 115.5 x 67 in',
+        'Assembled by our shop',
+      ] },
+      { heading: 'Control & Power', items: [
+        'Centroid CNC12 control',
+        'Elevate AI Assistant: programming help + real-time diagnostics',
+        '220 V single-phase, 30 A breaker',
+        'Remote tech support included',
+        '12-month warranty',
+      ] },
+    ],
+    compare: {
+      Spindle: '4 HP [3 kW]',
+      'Tool Change': 'Automatic, 8 tools (no air)',
+      'Drive Motors': 'Stepper',
+      'Table & Vacuum': 'Spoilboard table',
+      'Dust & Bed Clearing': null,
+      'Z Travel': '8 in',
+      Speed: '500 in/min rapid',
+      Control: 'Centroid CNC12',
+      'PC & Screen': null,
+    },
+  },
+  {
     slug: 'base-camp',
     line: 'BASECAMP',
     name: 'Elevate Base Camp',
@@ -307,6 +387,7 @@ export const COMPARE_ROWS = [
 export const fmtPrice = (n) => '$' + Number(n).toLocaleString('en-US');
 export const minPrice = (p) => Math.min(...p.sizes.map(s => s.price));
 export const maxPrice = (p) => Math.max(...p.sizes.map(s => s.price));
+export const leadTimeOf = (p) => p.leadTime || LEAD_TIME;
 export const productBySlug = (slug) => PRODUCTS.find(p => p.slug === slug) || null;
 
 /** Flat SKU list (one row per size, plus add-ons) for the Dwight sales chat. */
@@ -319,7 +400,8 @@ export function chatCatalog() {
       `Best for: ${p.bestFor}`,
       ...p.specs.map(s => `${s.heading}: ${s.items.join('; ')}`),
       p.addOns.length ? `Add-ons: ${p.addOns.map(a => `${a.name} +$${a.price.toLocaleString()}`).join('; ')}` : '',
-      `Lead time: ${LEAD_TIME}. ${WARRANTY}. ${FINANCING} (do not quote rates or monthly payments).`,
+      `Lead time: ${p.leadTime || LEAD_TIME}. ${WARRANTY}. ${FINANCING} (do not quote rates or monthly payments).`,
+      p.freightFlat ? `Freight: flat ${'$'}${p.freightFlat.toLocaleString()} anywhere we ship. ${p.support}. No on-site training day. Power: ${p.voltage}.` : '',
     ].filter(Boolean).join('\n');
     for (const s of p.sizes) {
       rows.push({ name: `${p.name} ${s.size} (${s.area} working area)`, sku: s.sku, price: s.price, line: p.line, description: desc });

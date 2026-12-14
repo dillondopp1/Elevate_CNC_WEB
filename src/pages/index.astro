@@ -4,7 +4,7 @@ import { PRODUCTS, fmtPrice, minPrice, productBySlug } from '../lib/products.js'
 import { COMPANY_STATS } from '../lib/proof.js';
 import Testimonials from '../components/Testimonials.astro';
 import InstallGallery from '../components/InstallGallery.astro';
-const ridge = productBySlug('ridge');
+const trail = productBySlug('trailhead');
 
 // Local copies of the vendor marks (no CDN dependency). They are mixed
 // polarity with plates baked into the artwork, so the strip sets each one on a
@@ -32,13 +32,14 @@ const softwareLogos = [
       <p class="hero-label">// Shelley, Idaho · USA Sales &amp; Support</p>
       <h1 class="hero-title">CNC Machinery,<br />Sales &amp; Service</h1>
       <p class="hero-sub">
-        Three industrial CNC routers running Centroid CNC12 control.
-        We set each one up for your shop before it ships.
+        Four CNC routers running Centroid CNC12 control, starting with the
+        $11,400 Trailhead ATC: a 4x8 with an 8-tool changer and no air compressor needed.
       </p>
       <div class="hero-actions">
         <a href="#machines" class="btn btn-primary">Shop Machines</a>
         <a href="/quote" class="btn btn-outline">Get a Quote</a>
       </div>
+      <a href="/machines/trailhead" class="hero-promo">NEW · Trailhead ATC 4x8 · 8-tool changer · $11,400 →</a>
     </div>
   </section>
 
@@ -55,7 +56,7 @@ const softwareLogos = [
         </>
       )}
       <div class="stat-item">
-        <span class="stat-num">3</span>
+        <span class="stat-num">4</span>
         <span class="stat-label">Machine Series</span>
       </div>
       <div class="stat-divider"></div>
@@ -96,7 +97,7 @@ const softwareLogos = [
           <div class="cat-content">
             <p class="cat-label">Machines</p>
             <h3 class="cat-name">Automatic Tool Change</h3>
-            <p class="cat-desc">8- and 12-tool ATC routers</p>
+            <p class="cat-desc">8- and 12-tool ATC routers, from $11,400</p>
             <span class="cat-explore">Explore →</span>
           </div>
         </a>
@@ -113,34 +114,40 @@ const softwareLogos = [
     </div>
   </section>
 
-  <!-- ====== FEATURED MACHINE (Ridge ATC-8 — Recommended) ====== -->
-  <section class="featured-machine">
+  <!-- ====== FEATURED MACHINE (Trailhead ATC — best value) ====== -->
+  <section class="featured-machine" id="trailhead">
     <div class="container">
       <div class="featured-grid">
         <div class="featured-image" style="background:#fff;">
-          <div class="featured-badge-img">★ Recommended</div>
-          <img src={ridge.image} alt={`${ridge.name} CNC router`} style="width:100%; height:100%; object-fit:contain; padding:16px;" />
+          <div class="featured-badge-img">New · Best Value</div>
+          <img src={trail.image} alt={`${trail.name} CNC router`} style="width:100%; height:100%; object-fit:contain; padding:16px;" />
         </div>
         <div class="featured-content">
           <p class="section-label">Featured Machine</p>
-          <p class="featured-series">{ridge.name}</p>
-          <h2 class="section-title" style="margin-bottom:8px">Eight Tools.<br />Zero Stops.</h2>
+          <p class="featured-series">{trail.name} 4x8</p>
+          <h2 class="section-title" style="margin-bottom:8px">Automatic Tool Change.<br />Under $12K.</h2>
           <div class="title-rule"></div>
           <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.8; margin-bottom:24px;">
-            {ridge.intro}
+            {trail.intro}
           </p>
           <div class="featured-specs">
-            <div class="spec-item"><span class="spec-label">Spindle</span><span class="spec-val">10 HP ATC [7.5 kW]</span></div>
-            <div class="spec-item"><span class="spec-label">Tool Change</span><span class="spec-val">Automatic, 8 tools</span></div>
-            <div class="spec-item"><span class="spec-label">Control</span><span class="spec-val">Centroid CNC12 + PC &amp; screen</span></div>
-            <div class="spec-item"><span class="spec-label">Price</span><span class="spec-val spec-price">From {fmtPrice(minPrice(ridge))}</span></div>
+            <div class="spec-item"><span class="spec-label">Tool Change</span><span class="spec-val">8 tools, no air needed</span></div>
+            <div class="spec-item"><span class="spec-label">Spindle</span><span class="spec-val">4 HP [3 kW]</span></div>
+            <div class="spec-item"><span class="spec-label">Control</span><span class="spec-val">Centroid CNC12 + AI Assistant</span></div>
+            <div class="spec-item"><span class="spec-label">Price</span><span class="spec-val spec-price">{fmtPrice(minPrice(trail))}</span></div>
           </div>
-          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:32px;">
-            <a href="/quote?machine=ridge" class="btn btn-primary">Get a Quote</a>
-            <a href="/machines/ridge" class="btn btn-dark">See Full Specs</a>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:16px;">Flat {fmtPrice(trail.freightFlat)} freight · 220 V single-phase · {trail.leadTime.toLowerCase()}</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px;">
+            <a href="/quote?machine=trailhead" class="btn btn-primary">Get a Quote</a>
+            <a href="/machines/trailhead" class="btn btn-dark">See Full Specs</a>
+            <a href="tel:+12085571587" class="btn btn-outline" style="color:var(--dark); border-color:var(--border);">Call (208) 557-1587</a>
           </div>
         </div>
       </div>
+      <figure class="trail-video">
+        <video src={trail.video} autoplay muted loop playsinline preload="metadata"></video>
+        <figcaption>The Trailhead's 8-tool changer swapping tools. ER25 collets, no air compressor.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -191,13 +198,14 @@ const softwareLogos = [
       <p class="section-label">Compare Models</p>
       <h2 class="section-title">CNC Router Packages</h2>
       <div class="title-rule"></div>
-      <p class="section-sub">Every machine includes Centroid CNC12 control, the Elevate AI Assistant, a 12-month warranty and voltage built for your shop.</p>
+      <p class="section-sub">Every machine includes Centroid CNC12 control, the Elevate AI Assistant and a 12-month warranty.</p>
 
       <!-- Pricing Cards (from src/lib/products.js) -->
       <div class="packages-grid">
         {PRODUCTS.map(p => (
-          <div class={`package-card${p.recommended ? ' popular' : ''}`}>
+          <div class={`package-card${p.recommended || p.flag ? ' popular' : ''}`}>
             {p.recommended && <div class="popular-badge">★ Recommended</div>}
+            {!p.recommended && p.flag && <div class="popular-badge">{p.flag}</div>}
             {p.image && (
               <div class="pkg-photo">
                 <img src={p.image} alt={`${p.name} CNC router`} loading="lazy" width="520" height="340" />

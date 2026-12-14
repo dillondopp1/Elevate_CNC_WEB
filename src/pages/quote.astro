@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { PRODUCTS, fmtPrice, LEAD_TIME, WARRANTY, FINANCING, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, COMPANY_ADDRESS } from '../lib/products.js';
+import { PRODUCTS, fmtPrice, LEAD_TIME, leadTimeOf, WARRANTY, FINANCING, FREIGHT_ZONES, TRAINING, PRICE_VALID_DAYS, PAYMENT_TERMS, COMPANY_ADDRESS } from '../lib/products.js';
 
 // Default machine = the one flagged `recommended` in products.js.
 const defaultProduct = PRODUCTS.find((p) => p.recommended) || PRODUCTS[0];
@@ -23,6 +23,9 @@ const catalog = PRODUCTS.map((p) => ({
   name: p.name,
   sizes: p.sizes.map((s) => ({ size: s.size, sku: s.sku, price: s.price, area: s.area })),
   addOns: p.addOns.map((a, i) => ({ id: addOnId(a, i), name: a.name, price: a.price, note: a.note })),
+  leadTime: leadTimeOf(p),
+  freightFlat: (p as any).freightFlat ?? null,
+  support: (p as any).support ?? null,
 }));
 
 // Destination choices: the three owner-priced zones, plus two with no owner-given
@@ -124,7 +127,7 @@ const addr = `${COMPANY_ADDRESS.name}, ${COMPANY_ADDRESS.street}, ${COMPANY_ADDR
           <p class="q-fine q-total-note" id="q-total-note">Freight is quoted separately and is not in this total. Sales/use tax is not included.</p>
 
           <dl class="q-terms">
-            <div><dt>Lead time</dt><dd>{LEAD_TIME}</dd></div>
+            <div><dt>Lead time</dt><dd id="q-lead">{leadTimeOf(defaultProduct)}</dd></div>
             <div><dt>Warranty</dt><dd>{WARRANTY}</dd></div>
             <div><dt>Financing</dt><dd>{FINANCING}</dd></div>
             <div><dt>Payment</dt><dd>{PAYMENT_TERMS}</dd></div>
@@ -195,7 +198,7 @@ const addr = `${COMPANY_ADDRESS.name}, ${COMPANY_ADDRESS.street}, ${COMPANY_ADDR
           <input type="hidden" name="total_note" id="f-total-note" value="" />
           <input type="hidden" name="payment_terms" value={PAYMENT_TERMS} />
           <input type="hidden" name="price_valid_days" value={String(PRICE_VALID_DAYS)} />
-          <input type="hidden" name="lead_time" value={LEAD_TIME} />
+          <input type="hidden" name="lead_time" id="f-lead" value={leadTimeOf(defaultProduct)} />
           <input type="hidden" name="warranty" value={WARRANTY} />
           <input type="hidden" name="config_summary" id="f-summary" value="" />
           <p hidden><label>Do not fill this out: <input name="bot-field" /></label></p>
@@ -252,7 +255,7 @@ const addr = `${COMPANY_ADDRESS.name}, ${COMPANY_ADDRESS.street}, ${COMPANY_ADDR
   <script>
     type Size = { size: string; sku: string; price: number; area: string };
     type AddOn = { id: string; name: string; price: number; note: string };
-    type Machine = { slug: string; name: string; sizes: Size[]; addOns: AddOn[] };
+    type Machine = { slug: string; name: string; sizes: Size[]; addOns: AddOn[]; leadTime: string; freightFlat: number | null; support: string | null };
     type Dest = { id: string; label: string; price: number | null; idaho: boolean };
 
     const data = JSON.parse(document.getElementById('quote-data')!.textContent || '{}');
@@ -309,8 +312,10 @@ const addr = `${COMPANY_ADDRESS.name}, ${COMPANY_ADDRESS.street}, ${COMPANY_ADDR
       const addTotal = chosen.reduce((t, a) => t + a.price, 0);
       const subtotal = size.price + addTotal;
       // Freight counts toward the total ONLY when it is a known number.
-      const freightKnown = dest.price !== null;
-      const freight = freightKnown ? (dest.price as number) : 0;
+      // Some machines (Trailhead ATC) ship at one flat freight price anywhere.
+      const flat = machine.freightFlat;
+      const freightKnown = flat !== null || dest.price !== null;
+      const freight = flat !== null ? flat : freightKnown ? (dest.price as number) : 0;
       const total = subtotal + freight;
       const taxText = dest.idaho ? data.taxIdaho : data.taxOther;
       const totalLabel = freightKnown ? 'Total (before tax)' : 'Total (freight not included)';
@@ -324,8 +329,10 @@ const addr = `${COMPANY_ADDRESS.name}, ${COMPANY_ADDRESS.street}, ${COMPANY_ADDR
       $('q-lines').innerHTML =
         `<tr><td>${machine.name}, ${size.size}</td><td>${size.sku}</td><td class="num">${money(size.price)}</td></tr>` +
         chosen.map((a) => `<tr><td>${a.name}</td><td>Option</td><td class="num">+${money(a.price)}</td></tr>`).join('') +
-        `<tr><td>Freight &amp; delivery: ${dest.label}</td><td>Freight</td><td class="num">${freightKnown ? money(freight) : 'Quoted separately'}</td></tr>` +
-        `<tr><td>Training: ${training.included}. Extra days ${money(training.extraDayPrice)} per day. ${training.scheduling}.</td><td>Training</td><td class="num">Included</td></tr>` +
+        `<tr><td>Freight &amp; delivery: ${flat !== null ? 'flat rate' : dest.label}</td><td>Freight</td><td class="num">${freightKnown ? money(freight) : 'Quoted separately'}</td></tr>` +
+        (machine.support
+          ? `<tr><td>Support: ${machine.support}</td><td>Support</td><td class="num">Included</td></tr>`
+          : `<tr><td>Training: ${training.included}. Extra days ${money(training.extraDayPrice)} per day. ${training.scheduling}.</td><td>Training</td><td class="num">Included</td></tr>`) +
         `<tr><td>Sales tax: ${taxText}</td><td>Tax</td><td class="num">Not computed</td></tr>`;
       $('q-total-label').textContent = totalLabel;
       $('q-total').textContent = money(total);
@@ -355,7 +362,13 @@ const addr = `${COMPANY_ADDRESS.name}, ${COMPANY_ADDRESS.street}, ${COMPANY_ADDR
       setVal('f-dest', dest.label);
       setVal('f-freight-zone', dest.id);
       setVal('f-freight', freightKnown ? money(freight) : 'Quoted separately');
-      setVal('f-training', `${training.included} (included). Extra days ${money(training.extraDayPrice)} per day.`);
+      setVal('f-training', machine.support ? `${machine.support}. No on-site training day.` : `${training.included} (included). Extra days ${money(training.extraDayPrice)} per day.`);
+      setVal('f-lead', machine.leadTime);
+      $('q-lead').textContent = machine.leadTime;
+      document.querySelectorAll<HTMLElement>('#q-dests .q-option-sub').forEach((el, i) => {
+        const d = destinations[i];
+        el.textContent = flat !== null ? `Freight ${money(flat)} (flat rate)` : d.price !== null ? `Freight ${money(d.price)}` : 'Freight quoted separately';
+      });
       setVal('f-tax', taxText);
       setVal('f-total-note', `${totalLabel}. ${totalNote}`);
       setVal(

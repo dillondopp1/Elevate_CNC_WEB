@@ -9,8 +9,9 @@ export interface Props {
 }
 const { product: p } = Astro.props;
 ---
-<article class={`machine-card${p.recommended ? ' machine-card--featured' : ''}`}>
+<article class={`machine-card${p.recommended || p.flag ? ' machine-card--featured' : ''}`}>
   {p.recommended && <div class="machine-card-flag">★ Recommended</div>}
+  {!p.recommended && p.flag && <div class="machine-card-flag">{p.flag}</div>}
   <a href={`/machines/${p.slug}`} class="photo-slot photo-slot--product" aria-label={`${p.name} details`}>
     <img src={p.image} alt={`${p.name} CNC router`} loading="lazy" />
   </a>
