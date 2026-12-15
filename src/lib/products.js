@@ -151,6 +151,9 @@ export const PRODUCTS = [
     badge: 'ENTRY',
     cls: 'badge-entry',
     image: '/images/machines/base-camp.jpg',
+    video: '/videos/factory/aluminum.mp4',
+    videoPoster: '/videos/factory/aluminum.jpg',
+    videoCaption: 'Factory test: pocketing aluminum plate.',
     tagline: 'Standard CNC Router with Vacuum Hold-Down',
     intro:
       'A straightforward, all-steel CNC router with a vacuum table, two vacuum pumps, auto lube, a tool sensor and Centroid CNC12 control. Load a bit, clamp with vacuum, and cut.',
@@ -225,6 +228,9 @@ export const PRODUCTS = [
     cls: 'badge-mid',
     recommended: true,
     image: '/images/machines/ridge.jpg',
+    video: '/videos/factory/atc-nesting.mp4',
+    videoPoster: '/videos/factory/atc-nesting.jpg',
+    videoCaption: 'Factory test: linear tool changer cutting sheet goods.',
     tagline: '8-Tool Automatic Tool Change CNC Router',
     intro:
       'An 8-position automatic tool changer, a 10 HP ATC spindle, servo motors and a hybrid vacuum + T-slot table. Run V-bit, end mill and engraving work in one job without stopping to swap tools.',
@@ -303,6 +309,9 @@ export const PRODUCTS = [
     badge: 'PRODUCTION',
     cls: 'badge-pro',
     image: '/images/machines/summit.jpg',
+    video: '/videos/factory/atc-nesting.mp4',
+    videoPoster: '/videos/factory/atc-nesting.jpg',
+    videoCaption: 'Factory test: ATC nesting on a vacuum table.',
     tagline: '12-Tool ATC Nesting CNC Router',
     intro:
       'A production nesting machine with a 12 HP ATC spindle, a 12-position tool rack that rides with the gantry, a dust collector and a bed-clearing vacuum system on a heavy-duty steel gantry.',

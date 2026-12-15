@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { PRODUCTS, fmtPrice, minPrice, productBySlug } from '../lib/products.js';
 import { COMPANY_STATS } from '../lib/proof.js';
 import Testimonials from '../components/Testimonials.astro';
+import FactoryFloor from '../components/FactoryFloor.astro';
 import InstallGallery from '../components/InstallGallery.astro';
 const trail = productBySlug('trailhead');
 
@@ -317,6 +318,7 @@ const softwareLogos = [
     </div>
   </section>
 
+  <FactoryFloor />
   <InstallGallery />
   <Testimonials />
 

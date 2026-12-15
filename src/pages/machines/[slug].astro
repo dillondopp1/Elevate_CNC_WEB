@@ -42,8 +42,8 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
           <div class="photo-slot photo-slot--product" style="margin-top:12px;"><img src={p.image} alt={`${p.name} CNC router`} /></div>
           {p.video && (
             <figure class="model-video" style="margin:16px 0 0;">
-              <video src={p.video} autoplay muted loop playsinline controls style="width:100%; border-radius:8px; display:block;"></video>
-              <figcaption class="model-price-sub" style="margin-top:6px;">The 8-tool changer swapping tools, no air compressor.</figcaption>
+              <video src={p.video} poster={p.videoPoster} autoplay muted loop playsinline controls style="width:100%; border-radius:8px; display:block;"></video>
+              <figcaption class="model-price-sub" style="margin-top:6px;">{p.videoCaption || 'The 8-tool changer swapping tools, no air compressor.'}</figcaption>
             </figure>
           )}
           <dl class="spec-strip">

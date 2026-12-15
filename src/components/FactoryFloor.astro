@@ -1,0 +1,48 @@
+---
+const { tone = 'dark' } = Astro.props;
+const CLIPS = [
+  { src: '/videos/factory/atc-nesting', title: 'ATC nesting', desc: 'Linear tool changer swapping bits mid-sheet on a vacuum nesting table.' },
+  { src: '/videos/factory/aluminum', title: 'Aluminum plate', desc: 'Pocketing aluminum with mist coolant. Wood is not the limit.' },
+  { src: '/videos/factory/drilling', title: 'Drill block + tool setter', desc: 'Auto tool length sensor and boring head on cabinet panels.' },
+  { src: '/videos/factory/auto-loading', title: 'Auto loading line', desc: 'Lift table and suction loader feeding sheets with no one lifting.' },
+];
+---
+<section class={`factory-floor factory-${tone}`}>
+  <div class="container">
+    <p class="section-label">Real Footage</p>
+    <h2 class={`section-title${tone === 'dark' ? ' white' : ''}`}>Straight From the Factory Floor</h2>
+    <div class="title-rule"></div>
+    <p class="section-sub">No renders. Machines cutting during factory testing, before they crate up and ship.</p>
+    <div class="ff-grid">
+      {CLIPS.map((c) => (
+        <figure class="ff-clip">
+          <video autoplay muted loop playsinline preload="none" poster={`${c.src}.jpg`}>
+            <source src={`${c.src}.mp4`} type="video/mp4" />
+          </video>
+          <figcaption><strong>{c.title}</strong><span>{c.desc}</span></figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+  <style is:inline>
+    .factory-floor { padding: var(--section-pad); }
+    .factory-dark { background: var(--dark, #0b1220); }
+    .factory-light { background: var(--light, #f4f6f9); }
+    .factory-dark .section-sub { color: rgba(255,255,255,.75); }
+    .ff-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:20px; margin-top:32px; }
+    .ff-clip { margin:0; background:#000; border:1px solid rgba(255,255,255,.08); overflow:hidden; }
+    .ff-clip video { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; }
+    .ff-clip figcaption { display:flex; flex-direction:column; gap:4px; padding:12px 14px 14px; background:#111a2b; color:#fff; }
+    .ff-clip figcaption span { font-size:.85rem; color:rgba(255,255,255,.7); }
+  </style>
+  <script is:inline>
+    (() => {
+      const vids = document.querySelectorAll('.ff-clip video');
+      if (!('IntersectionObserver' in window)) { vids.forEach(v => { v.preload='auto'; v.play().catch(()=>{}); }); return; }
+      const io = new IntersectionObserver((es) => es.forEach(e => {
+        const v = e.target; if (e.isIntersecting) { v.preload='auto'; v.play().catch(()=>{}); } else v.pause();
+      }), { rootMargin: '200px' });
+      vids.forEach(v => io.observe(v));
+    })();
+  </script>
+</section>
