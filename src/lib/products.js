@@ -72,7 +72,6 @@ export const PRODUCTS = [
     cls: 'badge-entry',
     flag: 'New · Best Value',
     image: '/images/machines/trailhead.jpg',
-    video: '/videos/trailhead-tool-change.mp4',
     tagline: '4x8 CNC Router with 8-Tool Automatic Tool Change',
     intro:
       'A full 4x8 router with an 8-tool ER25 automatic tool changer that needs no air compressor, automatic tool height measuring and Centroid CNC12 control. Assembled by our shop. One price, tool changer included.',
