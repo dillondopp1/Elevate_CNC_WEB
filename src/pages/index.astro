@@ -209,7 +209,7 @@ const softwareLogos = [
             {!p.recommended && p.flag && <div class="popular-badge">{p.flag}</div>}
             {p.image && (
               <div class="pkg-photo">
-                <img src={p.image} alt={`${p.name} CNC router`} loading="lazy" width="520" height="340" />
+                <img src={p.image} class={p.photo ? 'is-photo' : undefined} alt={`${p.name} CNC router`} loading="lazy" width="520" height="340" />
               </div>
             )}
             <p class="pkg-series">{p.name}</p>

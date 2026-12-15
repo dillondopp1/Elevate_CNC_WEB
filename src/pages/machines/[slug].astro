@@ -39,7 +39,7 @@ const next = idx < PRODUCTS.length - 1 ? PRODUCTS[idx + 1] : null;
       <div class="model-overview">
         <div>
           <span class={`s-badge ${p.cls}`}>{p.recommended ? '★ Recommended' : (p.flag || p.tier)}</span>
-          <div class="photo-slot photo-slot--product" style="margin-top:12px;"><img src={p.image} alt={`${p.name} CNC router`} /></div>
+          <div class="photo-slot photo-slot--product" style="margin-top:12px;"><img src={p.image} class={p.photo ? 'is-photo' : undefined} alt={`${p.name} CNC router`} /></div>
           {p.video && (
             <figure class="model-video" style="margin:16px 0 0;">
               <video src={p.video} poster={p.videoPoster} autoplay muted loop playsinline controls style="width:100%; border-radius:8px; display:block;"></video>

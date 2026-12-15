@@ -13,7 +13,7 @@ const { product: p } = Astro.props;
   {p.recommended && <div class="machine-card-flag">★ Recommended</div>}
   {!p.recommended && p.flag && <div class="machine-card-flag">{p.flag}</div>}
   <a href={`/machines/${p.slug}`} class="photo-slot photo-slot--product" aria-label={`${p.name} details`}>
-    <img src={p.image} alt={`${p.name} CNC router`} loading="lazy" />
+    <img src={p.image} class={p.photo ? 'is-photo' : undefined} alt={`${p.name} CNC router`} loading="lazy" />
   </a>
   <div class="machine-card-body">
     <span class={`s-badge ${p.cls}`}>{p.tier}</span>
